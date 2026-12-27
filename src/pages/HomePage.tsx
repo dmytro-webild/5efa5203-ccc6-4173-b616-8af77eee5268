@@ -121,8 +121,8 @@ export default function HomePage() {
               icon: "brain",
               description: "Develop emotional regulation, execution discipline, patience around setups, and bias awareness to follow your plan consistently through winning and losing streaks.",
               valueLabel: "Value: Aligns mindset with process so impulse decisions stop undermining your edge.",
-              imageSrc: "photo://focused financial trader reviewing charts in dark studio",
-              imageAlt: "Focused trader maintaining composure while reviewing market charts",
+              imageSrc: "https://img.b2bpic.net/free-photo/excited-day-trader-gaining-money-after-selling-stocks_482257-125018.jpg",
+              imageAlt: "focused financial trader reviewing charts in dark studio",
               href: "#pricing",
             },
           ]}
