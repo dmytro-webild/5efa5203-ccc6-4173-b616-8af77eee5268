@@ -59,7 +59,7 @@ export default function HomePage() {
       <div id="methodology" data-webild-section="ServicesTiltCards" data-webild-section-id="ServicesTiltCards-1" data-section="methodology">
         <ServicesTiltCards
           tag="Our Methodology"
-          title="Six Core Educational Pillars"
+          title="Seven Core Educational Pillars"
           description="Every concept is taught as part of a unified analytical framework so you build repeatable understanding instead of chasing isolated signals."
           items={[
             {
@@ -114,6 +114,15 @@ export default function HomePage() {
               valueLabel: "Value: Protects capital through variance so analytical skill can compound responsibly.",
               imageSrc: "https://img.b2bpic.net/free-photo/ai-powered-device-concept_23-2151924166.jpg",
               imageAlt: "Ai powered device concept",
+              href: "#pricing",
+            },
+            {
+              title: "Trading Psychology",
+              icon: "brain",
+              description: "Develop emotional regulation, execution discipline, patience around setups, and bias awareness to follow your plan consistently through winning and losing streaks.",
+              valueLabel: "Value: Aligns mindset with process so impulse decisions stop undermining your edge.",
+              imageSrc: "photo://focused financial trader reviewing charts in dark studio",
+              imageAlt: "Focused trader maintaining composure while reviewing market charts",
               href: "#pricing",
             },
           ]}
