@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { Activity, Clock, GitBranch, Landmark, Layers, ShieldCheck, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { Activity, Brain, Clock, GitBranch, Landmark, Layers, ShieldCheck, ArrowUpRight, type LucideIcon } from "lucide-react";
 import BlurReveal from "@/components/kit/BlurReveal";
 import DepthTiltCard from "@/components/library/effects/DepthTiltCard";
 import Media from "@/components/kit/Media";
@@ -9,7 +9,7 @@ const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export type ServiceIconName = "layers" | "landmark" | "activity" | "fractal" | "clock" | "shield";
+export type ServiceIconName = "layers" | "landmark" | "activity" | "fractal" | "clock" | "shield" | "brain";
 
 const ICONS: Record<ServiceIconName, LucideIcon> = {
   layers: Layers,
@@ -18,6 +18,7 @@ const ICONS: Record<ServiceIconName, LucideIcon> = {
   fractal: GitBranch,
   clock: Clock,
   shield: ShieldCheck,
+  brain: Brain,
 };
 
 type Service = {
@@ -75,12 +76,26 @@ const ServicesTiltCards = ({
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => {
             const Icon = item.icon ? ICONS[item.icon] : null;
+            const isLast = index === items.length - 1;
+            const spanMd = isLast && items.length % 2 === 1;
+            const spanLg = isLast && items.length % 3 === 1;
             return (
-              <DepthTiltCard key={item.title} maxTilt={5} className="h-full">
+              <DepthTiltCard
+                key={item.title}
+                maxTilt={spanLg ? 2.5 : 5}
+                className={cn(
+                  "h-full",
+                  spanMd && "md:col-span-2",
+                  spanLg ? "lg:col-span-3" : "lg:col-span-1",
+                )}
+              >
                 <BlurReveal
                   as="article"
                   delay={(index % 3) * 0.08}
-                  className="kit-card kit-card-hover group relative flex h-full flex-col gap-5 overflow-hidden p-[1.375rem] lg:p-8"
+                  className={cn(
+                    "kit-card kit-card-hover group relative flex h-full flex-col gap-5 overflow-hidden p-[1.375rem] lg:p-8",
+                    (spanMd || spanLg) && "md:gap-6 lg:gap-8",
+                  )}
                 >
                   <div
                     aria-hidden="true"
@@ -105,32 +120,64 @@ const ServicesTiltCards = ({
                     )}
                   </div>
 
-                  {withImages && item.imageSrc && (
-                    <div className="relative isolate aspect-[16/10] w-full overflow-hidden border border-border bg-[radial-gradient(120%_90%_at_70%_20%,color-mix(in_srgb,var(--accent)_60%,var(--foreground)),color-mix(in_srgb,var(--accent-secondary)_38%,var(--deep))_52%,var(--deep))]">
-                      <Media
-                        src={item.imageSrc}
-                        alt={item.imageAlt ?? item.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 size-full scale-[1.04] object-cover mix-blend-multiply brightness-95 contrast-[1.28] grayscale transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.09]"
-                      />
-                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_srgb,var(--background)_72%,transparent)_100%)]" />
-                    </div>
-                  )}
+                  <div
+                    className={cn(
+                      "flex flex-1 flex-col gap-5",
+                      spanMd && "md:grid md:grid-cols-12 md:items-stretch md:gap-6",
+                      spanLg && "lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-8",
+                    )}
+                  >
+                    {withImages && item.imageSrc && (
+                      <div
+                        className={cn(
+                          "relative isolate aspect-[16/10] w-full overflow-hidden border border-border bg-[radial-gradient(120%_90%_at_70%_20%,color-mix(in_srgb,var(--accent)_60%,var(--foreground)),color-mix(in_srgb,var(--accent-secondary)_38%,var(--deep))_52%,var(--deep))]",
+                          spanMd && "md:col-span-5 md:h-full md:aspect-auto md:min-h-[13rem]",
+                          spanLg && "lg:col-span-5 lg:h-full lg:aspect-auto lg:min-h-[15rem]",
+                        )}
+                      >
+                        <Media
+                          src={item.imageSrc}
+                          alt={item.imageAlt ?? item.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 size-full scale-[1.04] object-cover mix-blend-multiply brightness-95 contrast-[1.28] grayscale transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.09]"
+                        />
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_srgb,var(--background)_72%,transparent)_100%)]" />
+                      </div>
+                    )}
 
-                  <div className="flex flex-1 flex-col gap-3">
-                    <h3 className="text-balance text-[length:var(--text-h3)] font-light [overflow-wrap:anywhere]">{item.title}</h3>
-                    {item.description && (
-                      <p className="text-balance text-[length:var(--text-body)] leading-[1.5] text-muted-foreground">{item.description}</p>
-                    )}
-                    {item.valueLabel && (
-                      <p className="mt-auto border-l border-[color-mix(in_srgb,var(--accent)_65%,transparent)] pl-3 pt-0.5 font-mono text-[length:var(--text-label)] leading-[1.45] text-foreground/90">
-                        {item.valueLabel}
-                      </p>
-                    )}
+                    <div
+                      className={cn(
+                        "flex flex-1 flex-col gap-3",
+                        spanMd && "md:col-span-7 md:justify-center",
+                        spanLg && "lg:col-span-7 lg:justify-center",
+                      )}
+                    >
+                      <h3 className="text-balance text-[length:var(--text-h3)] font-light [overflow-wrap:anywhere]">{item.title}</h3>
+                      {item.description && (
+                        <p className="text-balance text-[length:var(--text-body)] leading-[1.5] text-muted-foreground">{item.description}</p>
+                      )}
+                      {item.valueLabel && (
+                        <p className={cn(
+                          "border-l border-[color-mix(in_srgb,var(--accent)_65%,transparent)] pl-3 pt-0.5 font-mono text-[length:var(--text-label)] leading-[1.45] text-foreground/90",
+                          !(spanMd || spanLg) && "mt-auto",
+                        )}>
+                          {item.valueLabel}
+                        </p>
+                      )}
+                      {item.href && (spanMd || spanLg) && (
+                        <a
+                          href={item.href}
+                          className="btn-link mt-auto flex w-full items-center justify-between border-t border-border pt-4 text-[length:var(--text-small)] text-muted-foreground hover:text-foreground"
+                        >
+                          <span>{item.linkText ?? linkText}</span>
+                          <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
                   </div>
 
-                  {item.href && (
+                  {item.href && !(spanMd || spanLg) && (
                     <a
                       href={item.href}
                       className="btn-link mt-1 flex w-full items-center justify-between border-t border-border pt-4 text-[length:var(--text-small)] text-muted-foreground hover:text-foreground"
