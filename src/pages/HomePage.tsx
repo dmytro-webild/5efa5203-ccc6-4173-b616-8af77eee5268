@@ -84,7 +84,7 @@ export default function HomePage() {
           items={[
             {
               title: "Standard",
-              price: "$99",
+              price: "$199",
               period: "/month",
               description: "The perfect starting point.",
               features: [
@@ -100,7 +100,7 @@ export default function HomePage() {
             },
             {
               title: "Elite",
-              price: "$299",
+              price: "$799",
               period: "/quarter",
               description: "For serious professional pursuit.",
               features: [
@@ -115,7 +115,7 @@ export default function HomePage() {
             },
             {
               title: "Premium",
-              price: "$499",
+              price: "$999",
               period: "/quarter",
               description: "Full institutional curriculum and priority Discord access.",
               badge: "Full Access",
