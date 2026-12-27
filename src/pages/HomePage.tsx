@@ -80,6 +80,7 @@ export default function HomePage() {
         <PricingGlassTiers
           tag="Memberships"
           title="Select Your Tier"
+          description="All memberships are managed through Whop and include access to the KAIROS Academy and private Discord community."
           items={[
             {
               title: "Standard",
@@ -89,7 +90,8 @@ export default function HomePage() {
               features: [
                 "Beginner Course",
                 "Market Structure Lessons",
-                "Weekly Announcements"
+                "Weekly Announcements",
+                "Community Discord Access"
               ],
               button: {
                 text: "JOIN KAIROS",
@@ -110,8 +112,32 @@ export default function HomePage() {
                 text: "JOIN KAIROS",
                 href: "https://whop.com/checkout/kairos"
               }
+            },
+            {
+              title: "Premium",
+              price: "$499",
+              period: "/quarter",
+              description: "Full institutional curriculum and priority Discord access.",
+              badge: "Full Access",
+              highlighted: true,
+              features: [
+                "Everything in Standard & Elite",
+                "Trading Session Timing Breakdowns",
+                "Recorded Video Lessons & Downloads",
+                "Priority Premium Discord Access"
+              ],
+              button: {
+                text: "JOIN KAIROS",
+                href: "https://whop.com/checkout/kairos"
+              }
             }
           ]}
+          discord={{
+            label: "Private Discord",
+            description: "Unlock the KAIROS trading Discord channels directly through your Whop membership.",
+            buttonText: "DISCORD ACCESS",
+            href: "https://whop.com/checkout/kairos"
+          }}
         />
       </div>
 
@@ -162,7 +188,7 @@ export default function HomePage() {
             },
             {
               title: "Are there different tiers?",
-              description: "We offer monthly and quarterly access options via Whop to suit different learning paces."
+              description: "Yes—choose from Standard, Elite, and Premium memberships via Whop, each unlocking academy lessons and Discord access."
             },
             {
               title: "Can I cancel anytime?",
