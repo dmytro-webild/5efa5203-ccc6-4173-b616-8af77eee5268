@@ -67,8 +67,8 @@ export default function HomePage() {
               icon: "layers",
               description: "Analyze external and internal swing points, breaks of structure, and shifts in character to establish objective directional bias across timeframes.",
               valueLabel: "Value: Removes guesswork by anchoring every chart review to clear structural context.",
-              imageSrc: "photo://dark financial market structure candlestick chart on monitor",
-              imageAlt: "Dark financial market structure chart displayed on a trading monitor",
+              imageSrc: "https://img.b2bpic.net/free-photo/excited-day-trader-gaining-money-after-selling-stocks_482257-125018.jpg",
+              imageAlt: "Excited day trader gaining money after selling stocks",
               href: "#pricing",
             },
             {
@@ -94,8 +94,8 @@ export default function HomePage() {
               icon: "fractal",
               description: "Recognize self-similar price patterns repeating from weekly and daily charts down to intraday execution windows using top-down alignment.",
               valueLabel: "Value: Builds a consistent, repeatable checklist that scales across instruments.",
-              imageSrc: "photo://abstract blue geometric fractal network data visualization dark background",
-              imageAlt: "Abstract blue geometric fractal pattern visualizing nested market structure",
+              imageSrc: "https://img.b2bpic.net/free-vector/digital-technology-with-low-poly-mesh-diagram_1017-29581.jpg",
+              imageAlt: "Digital technology with low poly mesh diagram",
               href: "#pricing",
             },
             {
@@ -112,8 +112,8 @@ export default function HomePage() {
               icon: "shield",
               description: "Master position sizing formulas, daily drawdown limits, R-multiple evaluation, invalidation discipline, and structured journaling practices.",
               valueLabel: "Value: Protects capital through variance so analytical skill can compound responsibly.",
-              imageSrc: "photo://dark minimal analytics dashboard risk metrics financial screen",
-              imageAlt: "Dark minimal financial analytics screen highlighting risk management metrics",
+              imageSrc: "https://img.b2bpic.net/free-photo/ai-powered-device-concept_23-2151924166.jpg",
+              imageAlt: "Ai powered device concept",
               href: "#pricing",
             },
           ]}
