@@ -3,6 +3,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import BlurReveal from "@/components/kit/BlurReveal";
 import { useSiteForm } from "@/components/kit/submitForm";
+import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -50,7 +51,8 @@ const ContactInlineField = ({
 
   return (
     <section data-drift="hero" aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)]", className)}>
-      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col items-center gap-6 overflow-hidden p-[1.5rem] text-center lg:gap-8 lg:p-14">
+      <SectionCandleBackdrop variant="converge" />
+      <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col items-center gap-6 overflow-hidden p-[1.5rem] text-center lg:gap-8 lg:p-14">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_30%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-85" />
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -top-16 h-60 w-[30rem] -translate-x-1/2 rounded-full bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] blur-[100px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/4 size-64 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_16%,transparent)] blur-[96px]" />

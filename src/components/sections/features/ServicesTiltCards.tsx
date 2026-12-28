@@ -4,6 +4,7 @@ import { Activity, Brain, Clock, GitBranch, Landmark, Layers, ShieldCheck, Arrow
 import BlurReveal from "@/components/kit/BlurReveal";
 import DepthTiltCard from "@/components/library/effects/DepthTiltCard";
 import Media from "@/components/kit/Media";
+import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -55,7 +56,8 @@ const ServicesTiltCards = ({
 
   return (
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
-      <div className="mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,3rem)]">
+      <SectionCandleBackdrop variant="beams" />
+      <div className="relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,3rem)]">
         <div className="kit-card relative flex flex-col gap-4 overflow-hidden p-[1.5rem] lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6)_25%,var(--accent)_52%,var(--accent-secondary)_78%,transparent)] opacity-80" />
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] blur-[88px]" />

@@ -11,6 +11,7 @@ import FaqPaperAccordion from "@/components/sections/faq/FaqPaperAccordion";
 import ContactInlineField from "@/components/sections/contact/ContactInlineField";
 import RiskDisclosure from "@/components/sections/trust/RiskDisclosure";
 import ParticleDriftStage from "@/components/kit/ParticleDriftStage";
+import { CandlestickLightShow } from "@/components/kit/CandlestickLightShow";
 import LoaderParticleCount from "@/components/loaders/LoaderParticleCount";
 
 const WHOP_CHECKOUT_URL = "https://whop.com/checkout/kairos";
@@ -19,6 +20,7 @@ export default function HomePage() {
   return (
     <>
       <ParticleDriftStage variant="wave" />
+      <CandlestickLightShow />
 
       <LoaderParticleCount
         brand="KAIROS"

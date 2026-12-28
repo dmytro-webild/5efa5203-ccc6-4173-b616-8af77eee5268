@@ -2,6 +2,7 @@ import { AlertTriangle, BookOpenCheck, Scale } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import BlurReveal from "@/components/kit/BlurReveal";
+import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -37,7 +38,8 @@ const RiskDisclosure = ({
   className,
 }: RiskDisclosureProps) => (
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[clamp(3rem,5vw,5rem)] text-foreground", className)}>
-    <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-6 overflow-hidden p-[1.5rem] lg:p-10">
+    <SectionCandleBackdrop variant="horizon" />
+    <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-6 overflow-hidden p-[1.5rem] lg:p-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.58)_28%,var(--accent-secondary)_54%,var(--accent)_78%,transparent)] opacity-80" />
 
       <div className="flex flex-col gap-3">

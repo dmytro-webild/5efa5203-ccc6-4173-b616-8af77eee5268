@@ -2,6 +2,7 @@ import { Hash, Lock, MessageSquare, ShieldCheck, Sparkles, Users } from "lucide-
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import BlurReveal from "@/components/kit/BlurReveal";
+import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -63,7 +64,8 @@ const CommunitySection = ({
   className,
 }: CommunitySectionProps) => (
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
-    <div className="kit-card relative mx-auto grid w-[var(--container)] grid-cols-1 gap-8 overflow-hidden p-[1.5rem] lg:grid-cols-12 lg:gap-10 lg:p-10">
+    <SectionCandleBackdrop variant="dual" />
+    <div className="kit-card relative z-10 mx-auto grid w-[var(--container)] grid-cols-1 gap-8 overflow-hidden p-[1.5rem] lg:grid-cols-12 lg:gap-10 lg:p-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_28%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-85" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_20%,transparent)] blur-[110px]" />
 
