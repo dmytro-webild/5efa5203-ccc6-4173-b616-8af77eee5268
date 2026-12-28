@@ -132,13 +132,13 @@ const PricingGlassTiers = ({
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
             <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground">
-              Monthly Billing: <span className="text-foreground">Standard — $199 charged every month</span>
+              Monthly Billing: <span className="text-foreground">Standard — $80 charged every month</span>
             </p>
           </div>
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent-secondary shadow-[0_0_10px_var(--accent-secondary)]" />
             <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground">
-              Quarterly Billing: <span className="text-foreground">Elite $300 / Premium $1,000 every 3 months</span>
+              Quarterly Billing: <span className="text-foreground">Elite $400 / Premium $1,000 every 3 months</span>
             </p>
           </div>
         </div>

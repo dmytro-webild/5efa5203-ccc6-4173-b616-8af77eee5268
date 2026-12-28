@@ -149,10 +149,10 @@ export default function HomePage() {
           items={[
             {
               title: "Standard",
-              price: "$199",
+              price: "$80",
               period: "/month",
               billingCycle: "monthly",
-              billingNote: "Total charge: $199 billed monthly",
+              billingNote: "Total charge: $80 billed monthly",
               monthlyEquivalent: "Flexible month-to-month access",
               description: "Structured foundation for building market literacy and disciplined execution habits.",
               features: [
@@ -166,17 +166,17 @@ export default function HomePage() {
                 "Beginner Learning Roadmap",
               ],
               button: {
-                text: "Start Standard — $199/mo",
+                text: "Start Standard — $80/mo",
                 href: WHOP_CHECKOUT_URL,
               },
             },
             {
               title: "Elite",
-              price: "$300",
+              price: "$400",
               period: "/quarter",
               billingCycle: "quarterly",
-              billingNote: "Total charge: $300 billed every 3 months",
-              monthlyEquivalent: "Approximately $100/month equivalent",
+              billingNote: "Total charge: $400 billed every 3 months",
+              monthlyEquivalent: "Approximately $133/month equivalent",
               description: "Advanced institutional methodology and private support for committed students.",
               features: [
                 "Everything in Standard",
@@ -189,7 +189,7 @@ export default function HomePage() {
                 "Structured Skill Development",
               ],
               button: {
-                text: "Start Elite — $300/qtr",
+                text: "Start Elite — $400/qtr",
                 href: WHOP_CHECKOUT_URL,
               },
             },
@@ -283,11 +283,11 @@ export default function HomePage() {
           items={[
             {
               title: "What is the difference between Standard, Elite, and Premium?",
-              description: "Standard ($199/month) establishes core fundamentals including market structure, liquidity basics, price action, risk management, and community Discord access. Elite ($300/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, setup breakdowns, and private Discord support. Premium ($1,000/quarter) is the flagship tier adding the full education library, session timing breakdowns, recorded video lessons, downloadable resources, advanced strategy breakdowns, and priority Discord access.",
+              description: "Standard ($80/month) establishes core fundamentals including market structure, liquidity basics, price action, risk management, and community Discord access. Elite ($400/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, setup breakdowns, and private Discord support. Premium ($1,000/quarter) is the flagship tier adding the full education library, session timing breakdowns, recorded video lessons, downloadable resources, advanced strategy breakdowns, and priority Discord access.",
             },
             {
               title: "How do monthly and quarterly billing charges work?",
-              description: "Standard is billed monthly at $199 per charge. Elite is billed quarterly at a total charge of $300 every three months (approximately $100/month equivalent). Premium is billed quarterly at a total charge of $1,000 every three months (approximately $333/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
+              description: "Standard is billed monthly at $80 per charge. Elite is billed quarterly at a total charge of $400 every three months (approximately $133/month equivalent). Premium is billed quarterly at a total charge of $1,000 every three months (approximately $333/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
             },
             {
               title: "Can I cancel my membership anytime?",
