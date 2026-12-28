@@ -13,13 +13,14 @@ type StatementStarPassageProps = {
 
 const StatementStarPassage = ({ label = "In transit", title = "Between one shape and the next, everything is in motion", ariaLabel, className }: StatementStarPassageProps) => (
   <section data-drift="stars" aria-label={ariaLabel ?? title} className={cn("relative flex min-h-[72svh] items-end py-[var(--section-space)]", className)}>
-    <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-5 overflow-hidden p-[1.375rem] lg:flex-row lg:items-end lg:justify-between lg:p-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--accent)_30%,var(--accent-secondary)_70%,transparent)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_14%,transparent)] blur-[80px]" />
+    <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-6 overflow-hidden p-[1.5rem] lg:flex-row lg:items-end lg:justify-between lg:p-12">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-12 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_30%,color-mix(in_srgb,var(--accent)_80%,white)_55%,var(--accent-secondary)_75%,transparent)] opacity-85" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_22%,transparent)] blur-[88px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 size-64 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[80px]" />
       {label && (
-        <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-secondary shadow-[0_0_8px_var(--accent-secondary)]" />
-          <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-muted-foreground">{label}</p>
+        <div className="glass-pill inline-flex w-fit items-center gap-2.5 px-4 py-2">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-secondary shadow-[0_0_10px_var(--accent-secondary)]" />
+          <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-foreground/90">{label}</p>
         </div>
       )}
       <BlurReveal as="h2" delay={0.1} className="max-w-[20ch] text-balance text-[length:var(--text-h2)] font-light lg:text-right">

@@ -69,16 +69,24 @@ const PricingGlassTiers = ({
       aria-label={ariaLabel ?? title}
       className={cn("relative py-[var(--section-space)] text-foreground", className)}
     >
-      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.75rem,3vw,3rem)] overflow-hidden p-[1.375rem] lg:p-10">
+      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.75rem,3vw,3rem)] overflow-hidden p-[1.5rem] lg:p-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--accent)_35%,var(--accent-secondary)_65%,transparent)] opacity-85"
+          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_28%,var(--accent)_50%,var(--accent-secondary)_74%,transparent)] opacity-90"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-28 top-12 size-96 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_18%,transparent)] blur-[110px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-28 bottom-12 size-80 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[110px]"
         />
 
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-4">
             {tag && (
-              <BlurReveal as="p" className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
+              <BlurReveal as="p" className="glass-pill inline-flex w-fit px-3.5 py-1.5 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
                 {tag}
               </BlurReveal>
             )}
@@ -93,7 +101,7 @@ const PricingGlassTiers = ({
           <div
             role="tablist"
             aria-label="Filter membership billing cycle"
-            className="inline-flex w-fit shrink-0 border border-border bg-[color-mix(in_srgb,var(--background)_80%,transparent)] p-1"
+            className="glass-pill inline-flex w-fit shrink-0 items-center gap-1 p-1.5"
           >
             {FILTERS.map((opt) => {
               const active = filter === opt.id;
@@ -105,10 +113,10 @@ const PricingGlassTiers = ({
                   aria-selected={active}
                   onClick={() => setFilter(opt.id)}
                   className={cn(
-                    "cursor-pointer whitespace-nowrap px-3.5 py-2 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] transition-colors duration-300",
+                    "cursor-pointer whitespace-nowrap rounded-full px-4 py-2 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] transition-all duration-300",
                     active
-                      ? "bg-[linear-gradient(90deg,color-mix(in_srgb,var(--accent)_68%,var(--background)),color-mix(in_srgb,var(--accent-secondary)_68%,var(--background)))] text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_82%,white_15%),color-mix(in_srgb,var(--accent-secondary)_82%,white_10%))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_18px_-6px_var(--accent)]"
+                      : "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",
                   )}
                 >
                   {opt.label}
@@ -118,15 +126,15 @@ const PricingGlassTiers = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border border-border bg-[color-mix(in_srgb,var(--background)_65%,transparent)] p-4 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between lg:px-6 lg:py-4">
+        <div className="glass-subcard grid grid-cols-1 gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between lg:px-6 lg:py-4">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
             <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground">
               Monthly Billing: <span className="text-foreground">Standard — $199 charged every month</span>
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent-secondary" />
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent-secondary shadow-[0_0_10px_var(--accent-secondary)]" />
             <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground">
               Quarterly Billing: <span className="text-foreground">Elite $799 / Premium $999 every 3 months</span>
             </p>
@@ -134,7 +142,7 @@ const PricingGlassTiers = ({
         </div>
 
         <div className={cn(
-          "grid grid-cols-1 gap-3",
+          "grid grid-cols-1 gap-4",
           visibleItems.length === 1
             ? "mx-auto w-full max-w-[30rem]"
             : visibleItems.length === 2
@@ -144,21 +152,31 @@ const PricingGlassTiers = ({
           {visibleItems.map((item, index) => (
             <BlurReveal
               key={item.title}
-              as="article"
               delay={(index % 3) * 0.08}
               className={cn(
-                "flex h-full flex-col gap-6 p-[1.375rem] lg:p-8",
-                item.highlighted
-                  ? "kit-premium-card"
-                  : "border border-border bg-[color-mix(in_srgb,var(--background)_65%,transparent)] transition-colors duration-300 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))]",
+                "h-full",
                 visibleItems.length === 3 && index === 2 && "md:col-span-2 lg:col-span-1",
               )}
             >
+              <article
+                className={cn(
+                  "flex h-full flex-col gap-6 overflow-hidden p-[1.5rem] lg:p-8",
+                  item.highlighted
+                    ? "kit-premium-card rounded-[1.5rem]"
+                    : "glass-subcard glass-subcard-hover rounded-[1.5rem]",
+                )}
+              >
               {item.highlighted && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),var(--accent-secondary))]"
-                />
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.85)_35%,var(--accent)_55%,var(--accent-secondary)_80%,transparent)]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[color-mix(in_srgb,var(--accent)_28%,transparent)] blur-[72px]"
+                  />
+                </>
               )}
 
               <div className="flex items-start justify-between gap-4">
@@ -169,10 +187,10 @@ const PricingGlassTiers = ({
                     </h3>
                     {item.badge && (
                       <span className={cn(
-                        "inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em]",
+                        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em]",
                         item.highlighted
-                          ? "bg-[linear-gradient(90deg,color-mix(in_srgb,var(--accent)_68%,var(--background)),color-mix(in_srgb,var(--accent-secondary)_68%,var(--background)))] text-foreground"
-                          : "border border-border text-accent",
+                          ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_82%,white_15%),color-mix(in_srgb,var(--accent-secondary)_82%,white_10%))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.52),0_6px_18px_-6px_var(--accent)]"
+                          : "glass-pill text-accent",
                       )}>
                         {item.highlighted && <Sparkles className="size-3" aria-hidden="true" />}
                         {item.badge}
@@ -185,15 +203,17 @@ const PricingGlassTiers = ({
                     </p>
                   )}
                 </div>
-                <p className="shrink-0 whitespace-nowrap font-mono text-[length:var(--text-label)] text-muted-foreground">
+                <p className="shrink-0 whitespace-nowrap rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
                   {`[ ${pad(index + 1)} ]`}
                 </p>
               </div>
 
               {item.price && (
                 <div className={cn(
-                  "flex flex-col gap-1.5 border-l-2 pl-4",
-                  item.highlighted ? "border-accent" : "border-border",
+                  "flex flex-col gap-1.5 rounded-2xl bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]",
+                  item.highlighted
+                    ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_2px_0_0_var(--accent)]"
+                    : "shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_2px_0_0_rgba(200,220,255,0.3)]",
                 )}>
                   <div className="flex items-baseline gap-2">
                     <p className="whitespace-nowrap text-[length:var(--text-h2)] font-light leading-[1] tracking-[-0.035em] tabular-nums">
@@ -219,20 +239,21 @@ const PricingGlassTiers = ({
               )}
 
               {item.features && item.features.length > 0 && (
-                <ul className="flex flex-col border-t border-border">
+                <ul className="flex flex-col border-t border-white/10">
                   {item.features.map((feature) => (
                     <li
                       key={`${item.title}-${feature}`}
-                      className="flex items-start gap-3 border-b border-border/80 py-3 text-[length:var(--text-small)] leading-[1.45]"
+                      className="flex items-start gap-3 border-b border-white/[0.07] py-3 text-[length:var(--text-small)] leading-[1.45]"
                     >
-                      <Check
+                      <span
+                        aria-hidden="true"
                         className={cn(
-                          "mt-[0.18em] size-4 shrink-0",
+                          "glass-orb mt-[0.05em] flex size-5 shrink-0 items-center justify-center",
                           item.highlighted ? "text-accent-secondary" : "text-accent",
                         )}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
+                      >
+                        <Check className="size-3" strokeWidth={2.4} />
+                      </span>
                       <p className="min-w-0">{feature}</p>
                     </li>
                   ))}
@@ -243,18 +264,19 @@ const PricingGlassTiers = ({
                 <a
                   href={item.button.href}
                   className={cn(
-                    "mt-auto flex min-h-12 w-full items-center justify-center gap-2 px-6 font-medium transition-all duration-300",
+                    "mt-auto flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 font-medium transition-all duration-300",
                     item.highlighted ? "btn-gradient" : "btn-primary",
                   )}
                 >
                   {item.button.text}
                 </a>
               )}
+              </article>
             </BlurReveal>
           ))}
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[length:var(--text-small)] text-muted-foreground">
             Want a side-by-side breakdown of every curriculum module and Discord benefit?
           </p>
@@ -266,11 +288,11 @@ const PricingGlassTiers = ({
         {discord && (
           <BlurReveal
             delay={0.2}
-            className="relative flex flex-col items-start justify-between gap-5 overflow-hidden border border-[color-mix(in_srgb,var(--accent)_40%,var(--border))] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--accent)_10%,transparent),color-mix(in_srgb,var(--accent-secondary)_10%,transparent))] p-[1.375rem] lg:flex-row lg:items-center lg:p-8"
+            className="glass-subcard relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-[1.5rem] bg-[linear-gradient(125deg,color-mix(in_srgb,var(--accent)_16%,transparent),color-mix(in_srgb,var(--accent-secondary)_14%,transparent))] p-[1.5rem] lg:flex-row lg:items-center lg:p-8"
           >
             <div className="flex flex-col gap-2">
               {discord.label && (
-                <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
+                <p className="glass-pill inline-flex w-fit px-3 py-1 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
                   {discord.label}
                 </p>
               )}

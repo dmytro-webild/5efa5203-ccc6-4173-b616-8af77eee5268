@@ -237,8 +237,8 @@ export default function HeroDrift({
       <div className="relative z-10 mx-auto flex min-h-svh w-[var(--container)] flex-col pb-8 pt-24 lg:pb-10 lg:pt-[14svh]">
         <div className="flex flex-col gap-5 pt-4 lg:gap-6 lg:pt-6">
           {eyebrow && (
-            <BlurReveal delay={introDelay} className="inline-flex w-fit items-center gap-2.5 border border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[color-mix(in_srgb,var(--background)_75%,transparent)] px-3.5 py-1.5 backdrop-blur-md">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+            <BlurReveal delay={introDelay} className="glass-pill inline-flex w-fit items-center gap-2.5 px-4 py-2">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent),0_0_18px_var(--accent)]" />
               <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-foreground">
                 {eyebrow}
               </p>
@@ -248,7 +248,7 @@ export default function HeroDrift({
             as="h1"
             words={title}
             delay={introDelay + 0.08}
-            className="max-w-[14ch] text-balance text-[length:var(--text-display)] font-light"
+            className="max-w-[14ch] text-balance text-[length:var(--text-display)] font-light drop-shadow-[0_4px_24px_rgba(4,7,14,0.45)]"
           />
           {description && (
             <BlurReveal
@@ -264,35 +264,33 @@ export default function HeroDrift({
         <div className="flex-1 min-h-12" />
 
         <div className="relative">
-          <div
-            aria-hidden="true"
-            className="absolute -left-[50vw] -right-[50vw] top-0 h-px bg-[linear-gradient(90deg,transparent_0%,var(--border)_18%,color-mix(in_srgb,var(--accent)_55%,transparent)_45%,color-mix(in_srgb,var(--accent-secondary)_45%,transparent)_65%,var(--border)_82%,transparent_100%)]"
-          />
-          <div className="flex flex-col gap-6 pt-6 lg:flex-row lg:items-end lg:justify-between lg:pt-7">
+          <div className="kit-card flex flex-col gap-5 overflow-hidden rounded-[1.75rem] p-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between xl:px-6 xl:py-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.55)_35%,color-mix(in_srgb,var(--accent)_70%,white)_55%,transparent)] opacity-75"
+            />
             {tags.length > 0 && (
               <BlurReveal
                 delay={introDelay + 0.3}
-                className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[length:var(--text-label)] text-muted-foreground lg:text-[length:var(--text-small)]"
+                className="flex flex-wrap items-center gap-2 font-mono text-[length:var(--text-label)] text-foreground/85"
               >
-                {tags.map((tag, i) => (
-                  <div key={tag} className="flex items-center gap-4">
-                    {i > 0 && (
-                      <div
-                        aria-hidden="true"
-                        className="hidden size-1 rounded-full bg-accent lg:block"
-                      />
-                    )}
-                    <p className="whitespace-nowrap uppercase">{tag}</p>
-                  </div>
+                {tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md"
+                  >
+                    <span aria-hidden="true" className="size-1 rounded-full bg-accent shadow-[0_0_6px_var(--accent)]" />
+                    <span className="whitespace-nowrap uppercase">{tag}</span>
+                  </span>
                 ))}
               </BlurReveal>
             )}
             <BlurReveal
               delay={introDelay + 0.4}
-              className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center"
+              className="flex w-full shrink-0 flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center"
             >
               {secondaryButton && (
-                <a href={secondaryButton.href} className="btn-secondary w-full sm:w-auto">
+                <a href={secondaryButton.href} className="btn-secondary w-full px-6 sm:w-auto">
                   <p className="btn-label">{secondaryButton.text}</p>
                 </a>
               )}

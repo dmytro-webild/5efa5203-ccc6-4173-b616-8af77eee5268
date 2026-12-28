@@ -56,11 +56,12 @@ const ServicesTiltCards = ({
   return (
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
       <div className="mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,3rem)]">
-        <div className="kit-card relative flex flex-col gap-4 overflow-hidden p-[1.375rem] lg:flex-row lg:items-end lg:justify-between lg:p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--accent),var(--accent-secondary)_50%,transparent)] opacity-75" />
+        <div className="kit-card relative flex flex-col gap-4 overflow-hidden p-[1.5rem] lg:flex-row lg:items-end lg:justify-between lg:p-10">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6)_25%,var(--accent)_52%,var(--accent-secondary)_78%,transparent)] opacity-80" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] blur-[88px]" />
           <div className="flex flex-col gap-4">
             {tag && (
-              <BlurReveal as="p" className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
+              <BlurReveal as="p" className="glass-pill inline-flex w-fit px-3.5 py-1.5 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
                 {tag}
               </BlurReveal>
             )}
@@ -73,7 +74,7 @@ const ServicesTiltCards = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => {
             const Icon = item.icon ? ICONS[item.icon] : null;
             const isLast = index === items.length - 1;
@@ -94,27 +95,36 @@ const ServicesTiltCards = ({
                   blur={false}
                   delay={(index % 3) * 0.08}
                   className={cn(
-                    "kit-card kit-card-hover group relative flex h-full flex-col gap-5 overflow-hidden p-[1.375rem] lg:p-8",
+                    "kit-card kit-card-hover group relative flex h-full flex-col gap-5 overflow-hidden p-[1.5rem] lg:p-8",
                     (spanMd || spanLg) && "md:gap-6 lg:gap-8",
                   )}
                 >
                   <div
                     aria-hidden="true"
                     className={cn(
-                      "pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 transition-opacity duration-300 group-hover:opacity-100",
+                      "pointer-events-none absolute inset-x-8 top-0 h-px opacity-30 transition-opacity duration-300 group-hover:opacity-100",
                       index % 2 === 0
-                        ? "bg-[linear-gradient(90deg,transparent,var(--accent),transparent)]"
-                        : "bg-[linear-gradient(90deg,transparent,var(--accent-secondary),transparent)]",
+                        ? "bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.7),var(--accent),transparent)]"
+                        : "bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.7),var(--accent-secondary),transparent)]",
+                    )}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute -right-16 -top-16 size-44 rounded-full opacity-0 blur-[70px] transition-opacity duration-500 group-hover:opacity-100",
+                      index % 2 === 0
+                        ? "bg-[color-mix(in_srgb,var(--accent)_24%,transparent)]"
+                        : "bg-[color-mix(in_srgb,var(--accent-secondary)_24%,transparent)]",
                     )}
                   />
                   <div className="flex items-center justify-between gap-4">
-                    <p aria-hidden="true" className="whitespace-nowrap font-mono text-[length:var(--text-label)] text-muted-foreground">{`[ ${pad(index + 1)} ]`}</p>
+                    <p aria-hidden="true" className="whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">{`[ ${pad(index + 1)} ]`}</p>
                     {Icon && (
                       <div className={cn(
-                        "flex size-9 items-center justify-center border border-border bg-[color-mix(in_srgb,var(--background)_70%,transparent)] transition-colors duration-300",
+                        "glass-orb flex size-10 items-center justify-center transition-all duration-300 group-hover:scale-105",
                         index % 2 === 0
-                          ? "text-accent group-hover:border-[color-mix(in_srgb,var(--accent)_60%,var(--border))]"
-                          : "text-accent-secondary group-hover:border-[color-mix(in_srgb,var(--accent-secondary)_60%,var(--border))]",
+                          ? "text-accent group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_0_20px_-4px_var(--accent)]"
+                          : "text-accent-secondary group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_0_20px_-4px_var(--accent-secondary)]",
                       )}>
                         <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                       </div>
@@ -131,7 +141,7 @@ const ServicesTiltCards = ({
                     {withImages && item.imageSrc && (
                       <div
                         className={cn(
-                          "relative isolate aspect-[16/10] w-full overflow-hidden border border-border bg-[radial-gradient(120%_90%_at_70%_20%,color-mix(in_srgb,var(--accent)_60%,var(--foreground)),color-mix(in_srgb,var(--accent-secondary)_38%,var(--deep))_52%,var(--deep))]",
+                          "relative isolate aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-image)] bg-[radial-gradient(120%_90%_at_70%_20%,color-mix(in_srgb,var(--accent)_60%,var(--foreground)),color-mix(in_srgb,var(--accent-secondary)_38%,var(--deep))_52%,var(--deep))] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16),0_12px_28px_-14px_rgba(0,2,10,0.75)]",
                           spanMd && "md:col-span-5 md:h-full md:aspect-auto md:min-h-[13rem]",
                           spanLg && "lg:col-span-5 lg:h-full lg:aspect-auto lg:min-h-[15rem]",
                         )}
@@ -143,7 +153,9 @@ const ServicesTiltCards = ({
                           decoding="async"
                           className="absolute inset-0 size-full scale-[1.04] object-cover mix-blend-multiply brightness-95 contrast-[1.28] grayscale transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.09]"
                         />
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_srgb,var(--background)_72%,transparent)_100%)]" />
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.20)_0%,transparent_42%,color-mix(in_srgb,var(--accent)_16%,transparent)_100%)]" />
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_42%,color-mix(in_srgb,var(--background)_72%,transparent)_100%)]" />
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1px_0_rgba(139,92,246,0.25)]" />
                       </div>
                     )}
 
@@ -160,7 +172,7 @@ const ServicesTiltCards = ({
                       )}
                       {item.valueLabel && (
                         <p className={cn(
-                          "border-l border-[color-mix(in_srgb,var(--accent)_65%,transparent)] pl-3 pt-0.5 font-mono text-[length:var(--text-label)] leading-[1.45] text-foreground/90",
+                          "rounded-xl bg-white/[0.045] px-3.5 py-2.5 font-mono text-[length:var(--text-label)] leading-[1.45] text-foreground/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_2px_0_0_color-mix(in_srgb,var(--accent)_75%,transparent)]",
                           !(spanMd || spanLg) && "mt-auto",
                         )}>
                           {item.valueLabel}
@@ -169,7 +181,7 @@ const ServicesTiltCards = ({
                       {item.href && (spanMd || spanLg) && (
                         <a
                           href={item.href}
-                          className="btn-link mt-auto flex w-full items-center justify-between border-t border-border pt-4 text-[length:var(--text-small)] text-muted-foreground hover:text-foreground"
+                          className="btn-link mt-auto flex w-full items-center justify-between border-t border-white/10 pt-4 text-[length:var(--text-small)] text-muted-foreground hover:text-foreground"
                         >
                           <span>{item.linkText ?? linkText}</span>
                           <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -181,7 +193,7 @@ const ServicesTiltCards = ({
                   {item.href && !(spanMd || spanLg) && (
                     <a
                       href={item.href}
-                      className="btn-link mt-1 flex w-full items-center justify-between border-t border-border pt-4 text-[length:var(--text-small)] text-muted-foreground hover:text-foreground"
+                      className="btn-link mt-1 flex w-full items-center justify-between border-t border-white/10 pt-4 text-[length:var(--text-small)] text-muted-foreground hover:text-foreground"
                     >
                       <span>{item.linkText ?? linkText}</span>
                       <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />

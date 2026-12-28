@@ -37,11 +37,11 @@ const RiskDisclosure = ({
   className,
 }: RiskDisclosureProps) => (
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[clamp(3rem,5vw,5rem)] text-foreground", className)}>
-    <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-6 overflow-hidden border-[color-mix(in_srgb,var(--accent-secondary)_30%,var(--border))] p-[1.375rem] lg:p-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--accent-secondary),var(--accent),transparent)] opacity-70" />
+    <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-6 overflow-hidden p-[1.5rem] lg:p-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.58)_28%,var(--accent-secondary)_54%,var(--accent)_78%,transparent)] opacity-80" />
 
-      <div className="flex flex-col gap-2">
-        <BlurReveal as="p" className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent-secondary">
+      <div className="flex flex-col gap-3">
+        <BlurReveal as="p" className="glass-pill inline-flex w-fit px-3.5 py-1.5 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent-secondary">
           {tag}
         </BlurReveal>
         <BlurReveal as="h2" className="text-[length:var(--text-h2)] font-light">
@@ -56,10 +56,12 @@ const RiskDisclosure = ({
             <BlurReveal
               key={item.title}
               delay={idx * 0.06}
-              className="flex flex-col gap-3 border border-border bg-[color-mix(in_srgb,var(--background)_75%,transparent)] p-5"
+              className="glass-subcard flex flex-col gap-3.5 rounded-[1.25rem] p-5"
             >
-              <div className="flex items-center gap-2.5">
-                <Icon className="size-4 shrink-0 text-accent" strokeWidth={1.7} aria-hidden="true" />
+              <div className="flex items-center gap-3">
+                <span className="glass-orb flex size-9 shrink-0 items-center justify-center text-accent">
+                  <Icon className="size-4" strokeWidth={1.7} aria-hidden="true" />
+                </span>
                 <h3 className="text-[length:var(--text-body)] font-medium">{item.title}</h3>
               </div>
               <p className="text-[length:var(--text-small)] leading-[1.55] text-muted-foreground">
@@ -70,7 +72,7 @@ const RiskDisclosure = ({
         })}
       </div>
 
-      <p className="border-t border-border pt-4 font-mono text-[length:var(--text-label)] leading-[1.55] text-muted-foreground">
+      <p className="border-t border-white/10 pt-4 font-mono text-[length:var(--text-label)] leading-[1.55] text-muted-foreground">
         Before engaging in live market trading, carefully consider your financial objectives, level of experience, and risk tolerance. Never risk capital you cannot afford to lose, and consult a licensed financial professional where appropriate.
       </p>
     </div>

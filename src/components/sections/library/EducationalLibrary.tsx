@@ -139,13 +139,14 @@ const EducationalLibrary = ({
 
   return (
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
-      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,2.75rem)] overflow-hidden p-[1.375rem] lg:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--accent-secondary),var(--accent)_50%,transparent)] opacity-75" />
+      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,2.75rem)] overflow-hidden p-[1.5rem] lg:p-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_28%,var(--accent-secondary)_52%,var(--accent)_76%,transparent)] opacity-85" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[96px]" />
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-4">
             {tag && (
-              <BlurReveal as="p" className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
+              <BlurReveal as="p" className="glass-pill inline-flex w-fit px-3.5 py-1.5 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
                 {tag}
               </BlurReveal>
             )}
@@ -169,10 +170,10 @@ const EducationalLibrary = ({
                 aria-selected={active}
                 onClick={() => setActiveCategory(category)}
                 className={cn(
-                  "cursor-pointer whitespace-nowrap border px-3.5 py-2 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] transition-colors duration-300",
+                  "cursor-pointer whitespace-nowrap rounded-full px-4 py-2 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] transition-all duration-300",
                   active
-                    ? "border-accent bg-[color-mix(in_srgb,var(--accent)_18%,var(--background))] text-foreground"
-                    : "border-border bg-[color-mix(in_srgb,var(--background)_60%,transparent)] text-muted-foreground hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] hover:text-foreground",
+                    ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_82%,white_15%),color-mix(in_srgb,var(--accent-secondary)_82%,white_10%))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_22px_-8px_var(--accent)]"
+                    : "glass-pill text-muted-foreground hover:text-foreground",
                 )}
               >
                 {category}
@@ -181,20 +182,20 @@ const EducationalLibrary = ({
           })}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item, index) => {
             const meta = CATEGORY_META[item.category];
             const Icon = meta.icon;
             return (
               <BlurReveal
                 key={item.id}
-                as="article"
                 delay={(index % 3) * 0.06}
-                className="group flex h-full flex-col gap-5 border border-border bg-[color-mix(in_srgb,var(--background)_72%,transparent)] p-6 transition-colors duration-300 hover:border-[color-mix(in_srgb,var(--accent)_50%,var(--border))]"
+                className="h-full"
               >
+                <article className="glass-subcard glass-subcard-hover group flex h-full flex-col gap-5 overflow-hidden rounded-[1.375rem] p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <div className={cn("flex size-9 items-center justify-center border border-border bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)]", meta.accent)}>
+                    <div className={cn("glass-orb flex size-10 items-center justify-center", meta.accent)}>
                       <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                     </div>
                     <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground">
@@ -203,12 +204,12 @@ const EducationalLibrary = ({
                   </div>
                   <span
                     className={cn(
-                      "whitespace-nowrap border px-2 py-0.5 font-mono text-[length:var(--text-label)] uppercase",
+                      "glass-pill whitespace-nowrap px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase",
                       item.tier === "Premium"
-                        ? "border-accent-secondary/60 text-accent-secondary"
+                        ? "text-accent-secondary"
                         : item.tier === "Elite"
-                          ? "border-accent/55 text-accent"
-                          : "border-border text-muted-foreground",
+                          ? "text-accent"
+                          : "text-muted-foreground",
                     )}
                   >
                     {item.tier}
@@ -224,7 +225,7 @@ const EducationalLibrary = ({
                   </p>
                 </div>
 
-                <div className="mt-auto flex items-center justify-between gap-4 border-t border-border pt-4">
+                <div className="mt-auto flex items-center justify-between gap-4 border-t border-white/10 pt-4">
                   <p className="font-mono text-[length:var(--text-label)] text-muted-foreground">
                     {item.format}
                   </p>
@@ -236,12 +237,13 @@ const EducationalLibrary = ({
                     Preview
                   </button>
                 </div>
+                </article>
               </BlurReveal>
             );
           })}
         </div>
 
-        <p className="flex items-center gap-2.5 border-t border-border pt-5 font-mono text-[length:var(--text-label)] text-muted-foreground">
+        <p className="flex items-center gap-2.5 border-t border-white/10 pt-5 font-mono text-[length:var(--text-label)] text-muted-foreground">
           <BookOpen className="size-4 shrink-0 text-accent" aria-hidden="true" />
           <span>Library entries above represent sample module placeholders ready to be populated with your final academy uploads.</span>
         </p>
@@ -258,7 +260,7 @@ const EducationalLibrary = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="library-preview-title"
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep/80 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep/65 p-4 backdrop-blur-xl"
           >
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
@@ -266,54 +268,56 @@ const EducationalLibrary = ({
               exit={reduce ? undefined : { opacity: 0, y: 10, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="kit-premium-card relative my-auto flex max-h-[90svh] w-full max-w-[34rem] flex-col gap-6 overflow-y-auto p-6 sm:p-8"
+              className="kit-premium-card relative my-auto w-full max-w-[34rem] overflow-hidden rounded-[1.75rem]"
             >
               <button
                 type="button"
                 aria-label="Close preview"
                 onClick={() => setSelected(null)}
-                className="absolute right-4 top-4 flex size-9 cursor-pointer items-center justify-center border border-border bg-background/70 text-foreground transition-colors hover:border-accent hover:text-accent"
+                className="glass-orb absolute right-5 top-5 z-10 flex size-9 cursor-pointer items-center justify-center text-foreground transition-all hover:scale-105 hover:text-accent"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
 
-              <div className="flex flex-col gap-2 pr-10">
-                <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-accent">
-                  {selected.category} · {selected.tier} Tier
-                </p>
-                <h3 id="library-preview-title" className="text-[length:var(--text-h3)] font-light leading-[1.15]">
-                  {selected.title}
-                </h3>
-                <p className="text-[length:var(--text-small)] leading-[1.55] text-muted-foreground">
-                  {selected.summary}
-                </p>
-              </div>
+              <div className="flex max-h-[90svh] flex-col gap-6 overflow-y-auto p-6 sm:p-8">
+                <div className="flex flex-col gap-2 pr-10">
+                  <p className="glass-pill inline-flex w-fit px-3 py-1 font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-accent">
+                    {selected.category} · {selected.tier} Tier
+                  </p>
+                  <h3 id="library-preview-title" className="text-[length:var(--text-h3)] font-light leading-[1.15]">
+                    {selected.title}
+                  </h3>
+                  <p className="text-[length:var(--text-small)] leading-[1.55] text-muted-foreground">
+                    {selected.summary}
+                  </p>
+                </div>
 
-              <div className="flex flex-col gap-2.5 border-y border-border py-5">
-                <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-muted-foreground">
-                  Module Syllabus Outline
+                <div className="flex flex-col gap-2.5 border-y border-white/10 py-5">
+                  <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-muted-foreground">
+                    Module Syllabus Outline
+                  </p>
+                  <ul className="flex flex-col gap-2">
+                    {selected.topics.map((topic) => (
+                      <li key={topic} className="flex items-center gap-2.5 text-[length:var(--text-small)] text-foreground">
+                        <span aria-hidden="true" className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+                        <span>{topic}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <p className="font-mono text-[length:var(--text-label)] leading-[1.5] text-muted-foreground">
+                  {selected.previewNote}
                 </p>
-                <ul className="flex flex-col gap-2">
-                  {selected.topics.map((topic) => (
-                    <li key={topic} className="flex items-center gap-2.5 text-[length:var(--text-small)] text-foreground">
-                      <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-                      <span>{topic}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
 
-              <p className="font-mono text-[length:var(--text-label)] leading-[1.5] text-muted-foreground">
-                {selected.previewNote}
-              </p>
-
-              <div className="flex flex-col gap-2.5 sm:flex-row">
-                <a href="#pricing" onClick={() => setSelected(null)} className="btn-gradient flex min-h-11 flex-1 items-center justify-center px-5 text-[length:var(--text-small)] font-medium">
-                  View Membership Plans
-                </a>
-                <button type="button" onClick={() => setSelected(null)} className="btn-secondary min-h-11 px-5 text-[length:var(--text-small)]">
-                  Close
-                </button>
+                <div className="flex flex-col gap-2.5 sm:flex-row">
+                  <a href="#pricing" onClick={() => setSelected(null)} className="btn-gradient flex min-h-11 flex-1 items-center justify-center rounded-full px-5 text-[length:var(--text-small)] font-medium">
+                    View Membership Plans
+                  </a>
+                  <button type="button" onClick={() => setSelected(null)} className="btn-secondary min-h-11 px-5 text-[length:var(--text-small)]">
+                    Close
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
