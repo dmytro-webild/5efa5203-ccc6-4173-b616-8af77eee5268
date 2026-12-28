@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 const EASE: [number, number, number, number] = [0.33, 1, 0.68, 1];
@@ -28,25 +28,63 @@ type BlurRevealProps = {
   ease?: [number, number, number, number];
 };
 
-const BlurReveal = ({ as = "div", words, children, className, wordClassName, delay = 0, x = 0, y = 16, once = true, margin = "0px 0px -10% 0px", duration, stagger = 0.06, ref, onSubmit, show, blur = true, blurAmount = 8, ease = EASE }: BlurRevealProps) => {
+const BlurReveal = ({ as = "div", words, children, className, wordClassName, delay = 0, x = 0, y = 16, once = true, margin = "0px", duration, stagger = 0.06, ref, onSubmit, show, blur = true, blurAmount = 8, ease = EASE }: BlurRevealProps) => {
   const reduce = useReducedMotion();
   const noIO = typeof IntersectionObserver === "undefined" && show === undefined;
   const off = reduce || noIO;
   const Tag = TAGS[as] as typeof motion.div;
   const hidden = { opacity: 0, x, y, ...(blur ? { filter: `blur(${blurAmount}px)` } : {}) };
   const shown = { opacity: 1, x: 0, y: 0, ...(blur ? { filter: "blur(0px)" } : {}) };
-  const viewport = { once, margin };
+  const viewport = { once, amount: "some" as const, margin };
   const gate = show === undefined;
+  const [forceShow, setForceShow] = useState(false);
+  const localRef = useRef<HTMLElement | null>(null);
+
+  const setRef = useCallback(
+    (el: HTMLElement | null) => {
+      localRef.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
+
+  useEffect(() => {
+    if (!gate || off || forceShow) return;
+    const check = () => {
+      const el = localRef.current;
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight) {
+        setForceShow(true);
+        return true;
+      }
+      return false;
+    };
+    if (check()) return;
+    const onEvent = () => {
+      if (check()) {
+        window.removeEventListener("scroll", onEvent);
+        window.removeEventListener("resize", onEvent);
+      }
+    };
+    window.addEventListener("scroll", onEvent, { passive: true });
+    window.addEventListener("resize", onEvent, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onEvent);
+      window.removeEventListener("resize", onEvent);
+    };
+  }, [gate, off, forceShow]);
 
   if (words !== undefined) {
     const list = words.split(/\s+/).filter(Boolean);
     return (
       <Tag
-        ref={ref as Ref<HTMLDivElement>}
+        ref={setRef as Ref<HTMLDivElement>}
         aria-label={words}
         initial={off ? false : "hidden"}
-        whileInView={gate ? "show" : undefined}
-        animate={gate ? undefined : show || off ? "show" : "hidden"}
+        whileInView={gate && !forceShow ? "show" : undefined}
+        animate={gate ? (forceShow ? "show" : undefined) : show || off ? "show" : "hidden"}
         viewport={viewport}
         transition={{ staggerChildren: stagger, delayChildren: delay }}
         className={className}
@@ -68,10 +106,10 @@ const BlurReveal = ({ as = "div", words, children, className, wordClassName, del
 
   return (
     <Tag
-      ref={ref as Ref<HTMLDivElement>}
+      ref={setRef as Ref<HTMLDivElement>}
       initial={off ? false : hidden}
-      whileInView={gate ? shown : undefined}
-      animate={gate ? undefined : show || off ? shown : hidden}
+      whileInView={gate && !forceShow ? shown : undefined}
+      animate={gate ? (forceShow ? shown : undefined) : show || off ? shown : hidden}
       viewport={viewport}
       transition={{ duration: duration ?? 1.2, ease, delay }}
       onSubmit={onSubmit as never}
