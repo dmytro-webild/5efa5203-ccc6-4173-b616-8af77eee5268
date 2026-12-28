@@ -65,6 +65,15 @@ export default function HomePage() {
           description="Every concept is taught as part of a unified analytical framework so you build repeatable understanding instead of chasing isolated signals."
           items={[
             {
+              title: "Trading Psychology",
+              icon: "brain",
+              description: "Develop emotional regulation, execution discipline, patience around setups, and bias awareness to follow your plan consistently through winning and losing streaks.",
+              valueLabel: "Value: Aligns mindset with process so impulse decisions stop undermining your edge.",
+              imageSrc: "https://img.b2bpic.net/free-photo/excited-day-trader-gaining-money-after-selling-stocks_482257-125018.jpg?_wi=2",
+              imageAlt: "focused financial trader reviewing charts in dark studio",
+              href: "#pricing",
+            },
+            {
               title: "Market Structure",
               icon: "layers",
               description: "Analyze external and internal swing points, breaks of structure, and shifts in character to establish objective directional bias across timeframes.",
@@ -116,15 +125,6 @@ export default function HomePage() {
               valueLabel: "Value: Protects capital through variance so analytical skill can compound responsibly.",
               imageSrc: "https://img.b2bpic.net/free-photo/ai-powered-device-concept_23-2151924166.jpg",
               imageAlt: "Ai powered device concept",
-              href: "#pricing",
-            },
-            {
-              title: "Trading Psychology",
-              icon: "brain",
-              description: "Develop emotional regulation, execution discipline, patience around setups, and bias awareness to follow your plan consistently through winning and losing streaks.",
-              valueLabel: "Value: Aligns mindset with process so impulse decisions stop undermining your edge.",
-              imageSrc: "https://img.b2bpic.net/free-photo/excited-day-trader-gaining-money-after-selling-stocks_482257-125018.jpg?_wi=2",
-              imageAlt: "focused financial trader reviewing charts in dark studio",
               href: "#pricing",
             },
           ]}
