@@ -528,8 +528,163 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
     const starShell = new THREE.Points(starShellGeo, starShellMat);
     world.add(starShell);
 
+    /* ---- 3b. Floating Financial Terminology Behind Galaxy & Charts ---- */
+    const wordsGroup = new THREE.Group();
+    wordsGroup.renderOrder = -1;
+    world.add(wordsGroup);
+
+    type HeroWordDef = {
+      text: string;
+      x: number;
+      y: number;
+      z: number;
+      height: number;
+      speed: number;
+      ampX: number;
+      ampY: number;
+      phase: number;
+      opacity: number;
+      color: string;
+      mono?: boolean;
+      hideSmall?: boolean;
+    };
+
+    const HERO_WORD_DEFS: HeroWordDef[] = [
+      { text: "LIQUIDITY", x: 5.8, y: 4.8, z: -12.4, height: 1.55, speed: 0.14, ampX: 2.2, ampY: 0.35, phase: 0.4, opacity: 0.34, color: "#bae6fd" },
+      { text: "VOLATILITY", x: 11.4, y: -3.2, z: -14.2, height: 1.25, speed: 0.11, ampX: -2.0, ampY: 0.3, phase: 1.9, opacity: 0.32, color: "#d8b4fe" },
+      { text: "ORDER FLOW", x: 1.6, y: -4.8, z: -11.8, height: 1.45, speed: 0.12, ampX: 2.4, ampY: 0.28, phase: 3.1, opacity: 0.3, color: "#e6ecff" },
+      { text: "MOMENTUM", x: -4.2, y: 6.4, z: -15.6, height: 1.05, speed: 0.13, ampX: 2.0, ampY: -0.25, phase: 2.4, opacity: 0.28, color: "#93c5fd", mono: true },
+      { text: "MARKET STRUCTURE", x: 8.6, y: 0.9, z: -17.0, height: 1.35, speed: 0.09, ampX: -2.6, ampY: 0.22, phase: 0.9, opacity: 0.28, color: "#e6ecff", hideSmall: true },
+      { text: "FAIR VALUE GAP", x: -6.8, y: -3.9, z: -14.8, height: 0.92, speed: 0.1, ampX: 1.9, ampY: 0.25, phase: 4.2, opacity: 0.3, color: "#d8b4fe", mono: true },
+      { text: "DISPLACEMENT", x: 14.2, y: 5.9, z: -16.2, height: 0.96, speed: 0.1, ampX: -1.8, ampY: -0.22, phase: 5.0, opacity: 0.26, color: "#bae6fd", mono: true, hideSmall: true },
+      { text: "ORDER BLOCK", x: -1.8, y: 1.9, z: -18.5, height: 1.15, speed: 0.08, ampX: 1.7, ampY: 0.24, phase: 2.7, opacity: 0.24, color: "#c4b5fd", hideSmall: true },
+      { text: "FRACTAL MODEL", x: 4.2, y: -6.9, z: -15.4, height: 0.88, speed: 0.12, ampX: -2.1, ampY: 0.2, phase: 1.3, opacity: 0.26, color: "#93c5fd", mono: true, hideSmall: true },
+      { text: "PRICE ACTION", x: 12.6, y: 2.8, z: -13.5, height: 1.08, speed: 0.11, ampX: -1.6, ampY: 0.28, phase: 3.8, opacity: 0.26, color: "#e6ecff", hideSmall: true },
+      { text: "IMBALANCE", x: -9.8, y: -0.6, z: -16.8, height: 0.86, speed: 0.095, ampX: 1.6, ampY: -0.2, phase: 5.5, opacity: 0.24, color: "#bae6fd", mono: true, hideSmall: true },
+    ];
+
+    const resolveCanvasFont = (mono?: boolean): string => {
+      const cs = getComputedStyle(document.documentElement);
+      const cssFont = cs.getPropertyValue(mono ? "--font-label" : "--font-heading").trim();
+      const bodyFont = cs.getPropertyValue("--font-body").trim();
+      const fallback = mono
+        ? `ui-monospace, Menlo, monospace`
+        : `"Inter", "Helvetica Neue", Helvetica, Arial, sans-serif`;
+
+      if (!cssFont) {
+        return mono ? `"Geist Mono", ${fallback}` : bodyFont || fallback;
+      }
+
+      const families = cssFont.split(",").map((f) => f.trim()).filter(Boolean);
+      if (document.fonts && families.length > 0) {
+        const primary = families[0].replace(/^["']|["']$/g, "");
+        const isLoaded = Array.from(document.fonts).some(
+          (face) =>
+            face.family.replace(/^["']|["']$/g, "").toLowerCase() === primary.toLowerCase() &&
+            face.status === "loaded",
+        );
+        if (!isLoaded) {
+          return mono ? `${cssFont}, ${fallback}` : bodyFont || fallback;
+        }
+      }
+
+      return cssFont;
+    };
+
+    const drawWordCanvas = (canvasEl: HTMLCanvasElement, def: HeroWordDef) => {
+      const ctx2d = canvasEl.getContext("2d");
+      if (!ctx2d) return 4;
+      const fontPx = 68;
+      const trackPx = Math.round(fontPx * (def.mono ? 0.24 : 0.2));
+      const fontFamily = resolveCanvasFont(def.mono);
+      const fontStr = `${def.mono ? 400 : 300} ${fontPx}px ${fontFamily}`;
+
+      ctx2d.font = fontStr;
+      let totalW = 0;
+      for (let i = 0; i < def.text.length; i++) {
+        totalW += ctx2d.measureText(def.text[i]).width + (i < def.text.length - 1 ? trackPx : 0);
+      }
+      const padX = 56;
+      const padY = 44;
+      const cw = Math.max(128, Math.ceil(totalW + padX * 2));
+      const ch = fontPx + padY * 2;
+      if (canvasEl.width !== cw || canvasEl.height !== ch) {
+        canvasEl.width = cw;
+        canvasEl.height = ch;
+      } else {
+        ctx2d.clearRect(0, 0, cw, ch);
+      }
+
+      ctx2d.font = fontStr;
+      ctx2d.textBaseline = "middle";
+      ctx2d.textAlign = "left";
+      ctx2d.fillStyle = def.color;
+      ctx2d.shadowColor = def.color;
+      ctx2d.shadowBlur = 22;
+
+      let cursorX = (cw - totalW) * 0.5;
+      const midY = ch * 0.5;
+      for (let i = 0; i < def.text.length; i++) {
+        const chStr = def.text[i];
+        ctx2d.fillText(chStr, cursorX, midY);
+        cursorX += ctx2d.measureText(chStr).width + trackPx;
+      }
+      return cw / ch;
+    };
+
+    const unitPlaneGeo = track(new THREE.PlaneGeometry(1, 1));
+    let lastTime = 2.0;
+
+    const wordNodes: Array<{
+      mesh: THREE.Mesh;
+      mat: THREE.MeshBasicMaterial;
+      canvas: HTMLCanvasElement;
+      tex: THREE.CanvasTexture;
+      def: HeroWordDef;
+    }> = [];
+
+    for (const def of HERO_WORD_DEFS) {
+      if (small && def.hideSmall) continue;
+      const wordCanvas = document.createElement("canvas");
+      const aspectRatio = drawWordCanvas(wordCanvas, def);
+      const tex = track(new THREE.CanvasTexture(wordCanvas));
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      const wMat = track(
+        new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: def.opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          depthTest: false,
+        }),
+      );
+      const mesh = new THREE.Mesh(unitPlaneGeo, wMat);
+      mesh.position.set(def.x, def.y, def.z);
+      mesh.scale.set(def.height * aspectRatio, def.height, 1);
+      mesh.renderOrder = -1;
+      wordsGroup.add(mesh);
+      wordNodes.push({ mesh, mat: wMat, canvas: wordCanvas, tex, def });
+    }
+
+    let disposed = false;
+    if (document.fonts && typeof document.fonts.ready?.then === "function") {
+      document.fonts.ready.then(() => {
+        if (disposed) return;
+        for (const node of wordNodes) {
+          const aspectRatio = drawWordCanvas(node.canvas, node.def);
+          node.mesh.scale.set(node.def.height * aspectRatio, node.def.height, 1);
+          node.tex.needsUpdate = true;
+        }
+        renderFrame(lastTime);
+      });
+    }
+
     /* ---- 4. Grand Tilted Spiral Galaxy Core & Orbital Chart Rings ---- */
     const galaxyGroup = new THREE.Group();
+    galaxyGroup.renderOrder = 2;
     galaxyGroup.position.set(3.2, 0.45, -4.8);
     galaxyGroup.rotation.set(0.42, -0.15, -0.26);
     world.add(galaxyGroup);
@@ -576,11 +731,11 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
 
     /* ---- 5. Integrated 3D Glowing Candlestick Chart Formation ---- */
     const chartGroup = new THREE.Group();
+    chartGroup.renderOrder = 3;
     chartGroup.position.set(0.4, -0.35, -1.6);
     world.add(chartGroup);
 
     const candleCount = small ? 28 : 42;
-    const unitPlaneGeo = track(new THREE.PlaneGeometry(1, 1));
     const bullBodyMat = track(
       new THREE.MeshBasicMaterial({
         color: 0xc084fc,
@@ -991,6 +1146,16 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       // Gentle opacity pulse on constellation trend line
       trendMat.opacity = 0.5 + 0.14 * Math.sin(t * 0.9);
 
+      // Slow deep-space drift for floating financial terminology behind galaxy & charts
+      lastTime = t;
+      for (let i = 0; i < wordNodes.length; i++) {
+        const node = wordNodes[i];
+        const d = node.def;
+        node.mesh.position.x = d.x + Math.sin(t * d.speed + d.phase) * d.ampX * breatheScale;
+        node.mesh.position.y = d.y + Math.cos(t * d.speed * 0.72 + d.phase) * d.ampY * breatheScale;
+        node.mat.opacity = d.opacity * (0.86 + 0.14 * Math.sin(t * 0.45 + d.phase));
+      }
+
       renderer.clear();
       renderer.render(backdropScene, backdropCam);
       renderer.render(scene, camera);
@@ -1001,6 +1166,7 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
 
     if (reduced) {
       return () => {
+        disposed = true;
         ro.disconnect();
         for (const d of disposables) d.dispose();
         releaseRenderer(renderer);
@@ -1047,6 +1213,7 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
     ensureLoop();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();

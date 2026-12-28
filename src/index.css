@@ -756,6 +756,21 @@
     opacity: 0.56;
     animation: drift-a 34s ease-in-out infinite alternate-reverse;
   }
+
+  .floating-finance-word {
+    position: absolute;
+    white-space: nowrap;
+    line-height: 1;
+    will-change: transform;
+  }
+
+  .floating-finance-word-r {
+    animation: float-word-drift-r linear infinite;
+  }
+
+  .floating-finance-word-l {
+    animation: float-word-drift-l linear infinite;
+  }
 }
 
 @keyframes drift-a {
@@ -767,6 +782,42 @@
 @keyframes drift-b {
   to {
     transform: translate(-12vw, -10vh) rotate(-10deg);
+  }
+}
+
+@keyframes float-word-drift-r {
+  0% {
+    transform: translate3d(-10vw, 0vh, 0);
+  }
+  25% {
+    transform: translate3d(0vw, -1.8vh, 0);
+  }
+  50% {
+    transform: translate3d(10vw, 0vh, 0);
+  }
+  75% {
+    transform: translate3d(0vw, 1.8vh, 0);
+  }
+  100% {
+    transform: translate3d(-10vw, 0vh, 0);
+  }
+}
+
+@keyframes float-word-drift-l {
+  0% {
+    transform: translate3d(10vw, 0vh, 0);
+  }
+  25% {
+    transform: translate3d(0vw, 1.8vh, 0);
+  }
+  50% {
+    transform: translate3d(-10vw, 0vh, 0);
+  }
+  75% {
+    transform: translate3d(0vw, -1.8vh, 0);
+  }
+  100% {
+    transform: translate3d(10vw, 0vh, 0);
   }
 }
 
@@ -782,7 +833,8 @@
     transition: none;
   }
 
-  .drift-aurora > div {
+  .drift-aurora > div,
+  .floating-finance-word {
     animation: none;
   }
 }

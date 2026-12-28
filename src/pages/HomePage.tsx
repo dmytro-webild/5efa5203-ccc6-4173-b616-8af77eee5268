@@ -12,6 +12,7 @@ import ContactInlineField from "@/components/sections/contact/ContactInlineField
 import RiskDisclosure from "@/components/sections/trust/RiskDisclosure";
 import ParticleDriftStage from "@/components/kit/ParticleDriftStage";
 import { KAIROS_DRIFT_SET } from "@/components/kit/kairosDriftSet";
+import FloatingFinanceWords from "@/components/kit/FloatingFinanceWords";
 import { CandlestickLightShow } from "@/components/kit/CandlestickLightShow";
 import LoaderParticleCount from "@/components/loaders/LoaderParticleCount";
 
@@ -20,7 +21,8 @@ const WHOP_CHECKOUT_URL = "https://whop.com/checkout/kairos";
 export default function HomePage() {
   return (
     <>
-      <ParticleDriftStage set={KAIROS_DRIFT_SET} />
+      <ParticleDriftStage set={KAIROS_DRIFT_SET} motion="drift" />
+      <FloatingFinanceWords />
       <CandlestickLightShow />
 
       <LoaderParticleCount

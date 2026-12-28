@@ -5,10 +5,13 @@ import { spread } from "@/components/kit/particleShapes/sample";
 
 export type DriftBuild = (count: number) => Float32Array;
 
+export type DriftMotion = "default" | "static" | "drift";
+
 export type DriftSet = {
   id: string;
   label: string;
   heroRing: number;
+  motion?: DriftMotion;
   hero: DriftBuild;
   galaxy: DriftBuild;
   stars: DriftBuild;
