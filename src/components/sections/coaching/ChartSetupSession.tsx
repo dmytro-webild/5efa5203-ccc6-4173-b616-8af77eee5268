@@ -15,6 +15,7 @@ import {
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import BlurReveal from "@/components/kit/BlurReveal";
+import DepthTiltCard from "@/components/library/effects/DepthTiltCard";
 import { useSiteForm } from "@/components/kit/submitForm";
 import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
@@ -122,8 +123,8 @@ const PROCESS_STEPS = [
   },
   {
     num: "02",
-    title: "Confirm Scheduling",
-    description: "Receive your private session coordination details at your email address.",
+    title: "Confirm Pricing & Scheduling",
+    description: "Receive pricing and scheduling details for your private session at your email address.",
   },
   {
     num: "03",
@@ -311,9 +312,9 @@ type ChartSetupSessionProps = {
 };
 
 const ChartSetupSession = ({
-  tag = "Private Onboarding",
+  tag = "Private Session",
   title = "1-on-1 Chart Setup Session",
-  description = "Skip the clutter and build an institutional-grade chart workspace directly with us. In a private live walkthrough, we configure your layouts, drawing templates, session windows, and alerts to match the KAIROS framework.",
+  description = "Skip the clutter and build an institutional-grade chart workspace directly with us. In a private live walkthrough, we configure your layouts, drawing templates, session windows, and alerts to match the KAIROS framework. Booked separately from Standard and Elite memberships.",
   ariaLabel,
   className,
 }: ChartSetupSessionProps) => {
@@ -444,7 +445,8 @@ const ChartSetupSession = ({
               })}
             </div>
 
-            <div className="glass-subcard flex flex-1 flex-col overflow-hidden rounded-[1.5rem]">
+            <DepthTiltCard maxTilt={3.5} className="flex flex-1 flex-col">
+              <div className="glass-subcard flex flex-1 flex-col overflow-hidden rounded-[1.5rem]">
               <div className="flex items-center justify-between border-b border-white/15 bg-white/[0.06] px-5 py-3.5">
                 <div className="flex items-center gap-2.5">
                   <span
@@ -510,7 +512,8 @@ const ChartSetupSession = ({
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </div>
+              </div>
+            </DepthTiltCard>
           </div>
 
           <div className="flex flex-col gap-5 lg:col-span-6">
@@ -549,11 +552,11 @@ const ChartSetupSession = ({
                     Request Your Session
                   </h3>
                   <p className="text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-                    Tell us about your platform and focus so we can follow up with scheduling details.
+                    Tell us about your platform and focus so we can follow up with pricing and scheduling details.
                   </p>
                 </div>
                 <span className="glass-pill whitespace-nowrap px-3 py-1 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-accent">
-                  1-on-1
+                  1-on-1 · Separate
                 </span>
               </div>
 
@@ -645,8 +648,8 @@ const ChartSetupSession = ({
                   {form.sending
                     ? "Sending Request..."
                     : form.sent
-                      ? "Session Request Sent"
-                      : "Request 1-on-1 Chart Setup"}
+                      ? "Request Sent"
+                      : "Ask about pricing"}
                 </button>
 
                 <p
@@ -656,7 +659,7 @@ const ChartSetupSession = ({
                   {validationError
                     ? validationError
                     : form.sent
-                      ? "Received. We will follow up by email with session details."
+                      ? "Received. We will follow up by email with pricing and scheduling details."
                       : form.failed
                         ? "Could not send right now. Please try again."
                         : ""}
@@ -664,7 +667,7 @@ const ChartSetupSession = ({
               </form>
 
               <p className="mt-auto border-t border-white/10 pt-3 font-mono text-[length:var(--text-label)] leading-[1.45] text-muted-foreground">
-                Educational chart configuration only — not personalized financial or trading advice.
+                Booked separately from memberships. Educational chart configuration only — not personalized financial or trading advice.
               </p>
             </BlurReveal>
           </div>

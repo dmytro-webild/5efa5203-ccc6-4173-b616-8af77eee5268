@@ -13,7 +13,6 @@ type ComparisonRow = {
   feature: string;
   standard: CellValue;
   elite: CellValue;
-  premium: CellValue;
 };
 
 type ComparisonGroup = {
@@ -35,50 +34,31 @@ const DEFAULT_GROUPS: ComparisonGroup[] = [
   {
     category: "Core Curriculum",
     rows: [
-      { feature: "Beginner Trading Curriculum", standard: true, elite: true, premium: true },
-      { feature: "Market Structure Fundamentals", standard: true, elite: true, premium: true },
-      { feature: "Liquidity Concepts", standard: true, elite: true, premium: true },
-      { feature: "Price Action Education", standard: true, elite: true, premium: true },
-      { feature: "Risk Management Fundamentals", standard: true, elite: true, premium: true },
-      { feature: "Beginner Learning Roadmap", standard: true, elite: true, premium: true },
+      { feature: "Beginner Trading Curriculum", standard: true, elite: true },
+      { feature: "Market Structure Fundamentals", standard: true, elite: true },
+      { feature: "Liquidity Concepts", standard: true, elite: true },
+      { feature: "Price Action Education", standard: true, elite: true },
+      { feature: "Risk Management Fundamentals", standard: true, elite: true },
+      { feature: "Beginner Learning Roadmap", standard: true, elite: true },
     ],
   },
   {
     category: "Advanced Methodology",
     rows: [
-      { feature: "Advanced ICT Methodology", standard: false, elite: true, premium: true },
-      { feature: "Fractal Trading Model", standard: false, elite: true, premium: true },
-      { feature: "Advanced Liquidity Concepts", standard: false, elite: true, premium: true },
-      { feature: "Trading Setup Breakdown Education", standard: false, elite: true, premium: true },
-      { feature: "Structured Skill Development", standard: false, elite: true, premium: true },
-    ],
-  },
-  {
-    category: "Flagship Library & Resources",
-    rows: [
-      { feature: "Advanced Educational Resources", standard: false, elite: true, premium: true },
-      { feature: "Advanced Trading Education Library", standard: false, elite: false, premium: true },
-      { feature: "Trading Session Timing Breakdowns", standard: false, elite: false, premium: true },
-      { feature: "Recorded Video Lessons", standard: false, elite: false, premium: true },
-      { feature: "Downloadable Educational Resources", standard: false, elite: false, premium: true },
-      { feature: "Advanced Strategy Breakdown Education", standard: false, elite: false, premium: true },
-      { feature: "Comprehensive Trading Development Roadmap", standard: false, elite: false, premium: true },
+      { feature: "Advanced ICT Methodology", standard: false, elite: true },
+      { feature: "Fractal Trading Model", standard: false, elite: true },
+      { feature: "Advanced Liquidity Concepts", standard: false, elite: true },
+      { feature: "Trading Setup Breakdown Education", standard: false, elite: true },
+      { feature: "Structured Skill Development", standard: false, elite: true },
+      { feature: "Advanced Educational Resources", standard: false, elite: true },
     ],
   },
   {
     category: "Community & Support",
     rows: [
-      { feature: "Weekly Educational Announcements", standard: true, elite: true, premium: true },
-      { feature: "Community Discord Access", standard: true, elite: true, premium: true },
-      { feature: "Private Discord Support", standard: false, elite: true, premium: true },
-      { feature: "Priority Premium Discord Access", standard: false, elite: false, premium: true },
-    ],
-  },
-  {
-    category: "Billing Overview",
-    rows: [
-      { feature: "Billing Cycle", standard: "Monthly", elite: "Quarterly", premium: "Quarterly" },
-      { feature: "Total Charge per Cycle", standard: "$80 / mo", elite: "$400 / qtr", premium: "$1,000 / qtr" },
+      { feature: "Weekly Educational Announcements", standard: true, elite: true },
+      { feature: "Community Discord Access", standard: true, elite: true },
+      { feature: "Private Discord Support", standard: false, elite: true },
     ],
   },
 ];
@@ -111,7 +91,7 @@ function Cell({ value, highlight }: { value: CellValue; highlight?: boolean }) {
 const ComparisonTable = ({
   tag = "Tier Comparison",
   title = "Compare Memberships Side by Side",
-  description = "Review every curriculum pillar, resource tier, and Discord access level across Standard, Elite, and Premium.",
+  description = "Review every curriculum pillar, resource tier, and Discord access level across Standard and Elite.",
   groups = DEFAULT_GROUPS,
   checkoutHref = "https://whop.com/checkout/kairos",
   ariaLabel,
@@ -140,25 +120,20 @@ const ComparisonTable = ({
 
       <div className="glass-subcard overflow-hidden rounded-[1.375rem]">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] border-collapse text-left">
+          <table className="w-full min-w-[34rem] border-collapse text-left">
           <thead>
             <tr className="border-b border-white/15 bg-white/[0.06]">
-              <th scope="col" className="w-[40%] p-5 font-mono text-[length:var(--text-label)] font-normal uppercase tracking-[var(--label-tracking)] text-muted-foreground">
+              <th scope="col" className="w-[52%] p-5 font-mono text-[length:var(--text-label)] font-normal uppercase tracking-[var(--label-tracking)] text-muted-foreground">
                 Included Feature
               </th>
-              <th scope="col" className="w-[20%] p-5 text-center align-bottom">
+              <th scope="col" className="w-[24%] p-5 text-center align-bottom">
                 <p className="text-[length:var(--text-h3)] font-light">Standard</p>
                 <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$80/month</p>
               </th>
-              <th scope="col" className="w-[20%] p-5 text-center align-bottom">
+              <th scope="col" className="relative w-[24%] border-l border-white/15 bg-[radial-gradient(120%_70%_at_50%_0%,rgba(255,255,255,0.2),transparent_60%),linear-gradient(180deg,color-mix(in_srgb,var(--accent)_28%,transparent),color-mix(in_srgb,var(--accent-secondary)_18%,transparent))] p-5 text-center align-bottom">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),rgba(255,255,255,0.92),var(--accent-secondary))]" />
                 <p className="text-[length:var(--text-h3)] font-light">Elite</p>
-                <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$400/quarter</p>
-              </th>
-              <th scope="col" className="relative w-[20%] border-x border-white/22 bg-[radial-gradient(120%_70%_at_50%_0%,rgba(255,255,255,0.22),transparent_60%),linear-gradient(180deg,color-mix(in_srgb,var(--accent)_34%,transparent),color-mix(in_srgb,var(--accent-secondary)_22%,transparent))] p-5 text-center align-bottom">
-                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),rgba(255,255,255,0.95),var(--accent-secondary))]" />
-                <p className="glass-pill mb-1.5 inline-flex px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-white">Flagship</p>
-                <p className="text-[length:var(--text-h3)] font-light">Premium</p>
-                <p className="mt-1 font-mono text-[length:var(--text-label)] text-foreground tabular-nums">$1,000/quarter</p>
+                <p className="mt-1 font-mono text-[length:var(--text-label)] text-foreground tabular-nums">$400/quarter</p>
               </th>
             </tr>
           </thead>
@@ -167,7 +142,7 @@ const ComparisonTable = ({
               <Fragment key={group.category}>
                 <tr className="border-b border-white/[0.08] bg-white/[0.035]">
                   <th
-                    colSpan={4}
+                    colSpan={3}
                     scope="colgroup"
                     className="px-5 py-3 font-mono text-[length:var(--text-label)] font-medium uppercase tracking-[0.06em] text-accent"
                   >
@@ -185,11 +160,8 @@ const ComparisonTable = ({
                     <td className="px-5 py-3.5 text-center">
                       <Cell value={row.standard} />
                     </td>
-                    <td className="px-5 py-3.5 text-center">
-                      <Cell value={row.elite} />
-                    </td>
-                    <td className="border-x border-white/10 bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] px-5 py-3.5 text-center">
-                      <Cell value={row.premium} highlight />
+                    <td className="border-l border-white/10 bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] px-5 py-3.5 text-center">
+                      <Cell value={row.elite} highlight />
                     </td>
                   </tr>
                 ))}
@@ -206,14 +178,9 @@ const ComparisonTable = ({
                   Standard
                 </a>
               </td>
-              <td className="p-4 text-center">
-                <a href={checkoutHref} className="btn-secondary min-h-10 w-full px-4 text-[length:var(--text-small)]">
-                  Elite
-                </a>
-              </td>
-              <td className="border-x border-white/10 bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] p-4 text-center">
+              <td className="border-l border-white/10 bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] p-4 text-center">
                 <a href={checkoutHref} className="btn-gradient inline-flex min-h-10 w-full items-center justify-center rounded-full px-4 text-[length:var(--text-small)] font-medium">
-                  Premium
+                  Elite
                 </a>
               </td>
             </tr>
