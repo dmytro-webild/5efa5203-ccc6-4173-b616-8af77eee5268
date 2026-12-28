@@ -10,108 +10,184 @@ type KairosHeroEnvironmentProps = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*  GLSL Shaders — Institutional Midnight Navy / Electric Blue / Ice / Violet */
+/*  GLSL Shaders — Seamless Full-Width Liquidity & Market-Structure Field     */
+/*  Strict WebGL1/2 safe math: zero pow() with negative bases, zero squares   */
 /* -------------------------------------------------------------------------- */
 
-const SKY_VERT = /* glsl */ `
+const BACKDROP_VERT = /* glsl */ `
 varying vec2 vUv;
 void main() {
   vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = vec4(position.xy, 0.9999, 1.0);
 }
 `;
 
-const SKY_FRAG = /* glsl */ `
+const BACKDROP_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uAspect;
+uniform vec2 uPointer;
 varying vec2 vUv;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float value = 0.0;
+  float amp = 0.5;
+  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+  for (int i = 0; i < 4; i++) {
+    value += amp * vnoise(p);
+    p = rot * p * 2.03 + vec2(1.7, 9.2);
+    amp *= 0.5;
+  }
+  return value;
+}
 
 void main() {
   vec2 uv = vUv;
-  float drift = sin(uTime * 0.14) * 0.025;
+  float t = uTime * 0.085;
+  float px = (uv.x - 0.5) * max(uAspect, 0.8);
+  vec2 p = vec2(px, uv.y - 0.5) + uPointer * 0.03;
 
-  // Deep midnight navy gradient foundation
-  vec3 abyss = vec3(0.008, 0.015, 0.036);
-  vec3 navyDeep = vec3(0.014, 0.032, 0.082);
-  vec3 navyMid = vec3(0.024, 0.062, 0.155);
-  vec3 electric = vec3(0.11, 0.36, 0.92);
-  vec3 ice = vec3(0.56, 0.80, 1.0);
-  vec3 violet = vec3(0.32, 0.18, 0.72);
+  // Domain-warped fluid liquidity currents filling the entire viewport seamlessly
+  vec2 q = vec2(
+    fbm(p * 1.45 + vec2(t * 0.9, -t * 0.45)),
+    fbm(p * 1.45 + vec2(5.2 - t * 0.55, 1.3 + t * 0.35))
+  );
+  float flow = fbm(p * 1.75 + q * 1.85 + vec2(t * 0.45, -t * 0.25));
+  float filament = fbm(p * 3.1 - q * 1.35 + vec2(-t * 0.6, t * 0.3));
+  float caustic = smoothstep(0.46, 0.84, flow) * 0.62 + smoothstep(0.56, 0.90, filament) * 0.38;
 
-  float horizon = exp(-pow((uv.y - 0.38) * 3.1, 2.0));
-  vec3 col = mix(abyss, navyDeep, smoothstep(0.0, 0.55, uv.y));
-  col = mix(col, navyMid, horizon * 0.85);
+  // Institutional palette: deep midnight navy, electric blue, ice blue, restrained violet
+  vec3 siteBg = vec3(0.0157, 0.0275, 0.0549);       // #04070e exact site background
+  vec3 midnight = vec3(0.008, 0.018, 0.048);
+  vec3 navyDeep = vec3(0.016, 0.042, 0.115);
+  vec3 electric = vec3(0.11, 0.41, 0.98);
+  vec3 iceBlue = vec3(0.54, 0.82, 1.0);
+  vec3 violet = vec3(0.36, 0.19, 0.78);
 
-  // Focal atmospheric electric-blue bloom positioned right-center
-  vec2 rightCenter = vec2(0.68 + drift, 0.44);
-  vec2 dR = (uv - rightCenter) * vec2(max(uAspect * 0.62, 0.9), 1.35);
-  float bloomBlue = exp(-dot(dR, dR) * 2.5);
-  col += electric * bloomBlue * 0.24;
+  // Seamless atmospheric vertical base gradient
+  float hy = (uv.y - 0.36) * 2.6;
+  float horizonBand = exp(-hy * hy);
+  vec3 col = mix(midnight, navyDeep, smoothstep(0.0, 0.65, uv.y) * 0.78 + horizonBand * 0.55);
 
-  // Crisp subtle ice-blue atmospheric core near the horizon
-  vec2 iceCore = vec2(0.62 - drift * 0.6, 0.36);
-  vec2 dI = (uv - iceCore) * vec2(max(uAspect * 0.75, 1.0), 2.1);
-  float bloomIce = exp(-dot(dI, dI) * 4.2);
-  col += ice * bloomIce * 0.11;
+  // Flowing electric-blue & ice-blue liquidity luminescence across the full width
+  vec2 blueCenter = vec2(0.70 + sin(uTime * 0.14) * 0.035, 0.44 + cos(uTime * 0.11) * 0.02);
+  vec2 dBlue = (uv - blueCenter) * vec2(max(uAspect * 0.52, 0.75), 1.32);
+  float blueBloom = exp(-dot(dBlue, dBlue) * 1.85);
 
-  // Restrained violet secondary atmospheric depth at upper-right & lower periphery
-  vec2 violetPos = vec2(0.84, 0.70 - drift * 0.8);
-  vec2 dV = (uv - violetPos) * vec2(max(uAspect * 0.52, 0.85), 1.25);
-  float bloomViolet = exp(-dot(dV, dV) * 2.8);
-  col += violet * bloomViolet * 0.18;
+  // Secondary sweep extending gracefully toward the far left horizon for true full-width continuity
+  vec2 midCenter = vec2(0.34 - sin(uTime * 0.12) * 0.03, 0.28);
+  vec2 dMid = (uv - midCenter) * vec2(max(uAspect * 0.46, 0.72), 1.65);
+  float midBloom = exp(-dot(dMid, dMid) * 2.4);
 
-  vec2 violetLow = vec2(0.24, 0.18);
-  vec2 dVL = (uv - violetLow) * vec2(0.95, 1.5);
-  col += violet * exp(-dot(dVL, dVL) * 3.4) * 0.08;
+  // Restrained violet upper atmospheric depth
+  vec2 vCenter = vec2(0.84, 0.74 + sin(uTime * 0.1) * 0.025);
+  vec2 dViolet = (uv - vCenter) * vec2(max(uAspect * 0.45, 0.72), 1.25);
+  float violetBloom = exp(-dot(dViolet, dViolet) * 2.1);
 
-  // Calm dark vignette behind the top-left headline area for crisp readability
-  vec2 textZone = (uv - vec2(0.18, 0.62)) * vec2(1.1, 1.15);
-  float calm = 1.0 - 0.58 * exp(-dot(textZone, textZone) * 2.4);
-  col *= mix(0.68, 1.0, calm);
+  vec2 vLeft = vec2(0.14, 0.16);
+  vec2 dVioletL = (uv - vLeft) * vec2(0.82, 1.5);
+  float violetLow = exp(-dot(dVioletL, dVioletL) * 2.8);
 
-  // Subtle vertical atmospheric depth fade near top edge
-  col *= (1.0 - smoothstep(0.62, 1.06, uv.y)) * 0.32 + 0.68;
+  col += electric * (blueBloom * 0.30 + midBloom * 0.12);
+  col += violet * (violetBloom * 0.20 + violetLow * 0.10);
+  col += mix(electric, iceBlue, 0.45) * caustic * (0.10 + blueBloom * 0.18 + horizonBand * 0.10);
+  col += violet * smoothstep(0.42, 0.85, q.x) * (0.06 + violetBloom * 0.14);
 
-  // Subtle edge vignette
-  vec2 vig = uv - 0.5;
-  col *= 1.0 - dot(vig, vig) * 0.52;
+  // Soft diagonal caustic light sheen sweeping gently from upper-right across center
+  float diagCoord = (uv.x * 0.78 - uv.y * 0.55) + sin(uTime * 0.16) * 0.04;
+  float beam1 = exp(-(diagCoord - 0.30) * (diagCoord - 0.30) * 18.0);
+  float beam2 = exp(-(diagCoord - 0.08) * (diagCoord - 0.08) * 11.0);
+  col += mix(iceBlue, electric, 0.55) * beam1 * smoothstep(0.1, 0.9, uv.y) * 0.10;
+  col += violet * beam2 * smoothstep(0.05, 0.85, uv.x) * 0.07;
+
+  // Crisp subtle ice-blue atmospheric core along the rising horizon
+  vec2 icePos = vec2(0.60, 0.38);
+  vec2 dIce = (uv - icePos) * vec2(max(uAspect * 0.62, 0.85), 2.35);
+  col += iceBlue * exp(-dot(dIce, dIce) * 3.1) * 0.12;
+
+  // Calm dark contrast region behind the headline on left/upper-left (soft radial, zero box edge)
+  vec2 textZone = (uv - vec2(0.18, 0.62)) * vec2(0.95, 1.15);
+  float calm = 1.0 - 0.56 * exp(-dot(textZone, textZone) * 2.2);
+  col *= mix(0.64, 1.0, calm);
+
+  // Gentle vignette at top edge for navbar clarity
+  col *= 1.0 - smoothstep(0.68, 1.02, uv.y) * 0.24;
+
+  // Seamless dissolve directly into exact site --background (#04070e) at the bottom edge
+  float bottomBlend = smoothstep(0.0, 0.22, uv.y);
+  col = mix(siteBg, col, bottomBlend);
 
   gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-const WAVE_VERT = /* glsl */ `
+const WAVE_SURFACE_VERT = /* glsl */ `
 uniform float uTime;
 uniform float uLayer;
+uniform vec2 uPointer;
 varying vec3 vWorldPos;
 varying vec2 vUv;
-varying float vElevation;
+varying float vElev;
 varying float vSlope;
+varying float vRidge;
 
-float waveHeight(vec2 p, float t, float layer) {
-  float h = 0.0;
-  float phase = layer * 2.17;
-  h += sin(p.x * 0.24 + t * 0.34 + p.y * 0.12 + phase) * 0.68;
-  h += cos(p.y * 0.31 - t * 0.26 + p.x * 0.14 - phase * 0.6) * 0.42;
-  h += sin((p.x * 0.52 - p.y * 0.38) + t * 0.48 + phase * 1.4) * 0.22;
-  h += cos((p.x * 0.18 + p.y * 0.64) - t * 0.22) * 0.18;
-  // Gentle valley shaping so centerpiece rises elegantly from mid-right to distance
-  float mound = exp(-pow((p.x - 1.8) * 0.13, 2.0) - pow((p.y + 1.5) * 0.14, 2.0)) * 0.95;
-  float calmLeft = smoothstep(-9.0, 2.0, p.x);
-  return (h * (0.48 + 0.52 * calmLeft) + mound) * (layer < 0.5 ? 1.0 : 0.72);
+float liquidityField(vec2 p, float t, float layer) {
+  float ph = layer * 1.93;
+  float driftX = p.x * 0.17 + t * 0.24;
+  float driftY = p.y * 0.21 - t * 0.16;
+
+  // Broad sweeping institutional swells spanning infinitely across X
+  float w1 = sin(driftX + p.y * 0.08 + ph) * 1.15;
+  float w2 = cos(driftY - p.x * 0.09 - ph * 0.7) * 0.72;
+  float w3 = sin((p.x * 0.29 - p.y * 0.24) + t * 0.34 + ph * 1.3) * 0.42;
+  float w4 = cos((p.x * 0.48 + p.y * 0.33) - t * 0.28 + ph * 0.5) * 0.22;
+
+  // Sweeping structural rise sweeping upward from left-foreground toward mid-right distance
+  float rise = smoothstep(-22.0, 18.0, p.x) * 1.65;
+  float crestDx = (p.x - 4.2) * 0.095;
+  float crestDy = (p.y + 0.8) * 0.16;
+  float crest = exp(-crestDx * crestDx - crestDy * crestDy) * 1.55;
+
+  // Gentle counter-swell on the left for seamless full-width balance without distracting headline
+  float leftDx = (p.x + 12.0) * 0.085;
+  float leftDy = (p.y - 1.5) * 0.14;
+  float leftSwell = exp(-leftDx * leftDx - leftDy * leftDy) * 0.45;
+
+  float calmLeft = 0.52 + 0.48 * smoothstep(-16.0, 2.5, p.x);
+  float layerScale = mix(1.0, 0.72, clamp(layer * 0.5, 0.0, 1.0));
+  return ((w1 + w2 + w3 + w4) * calmLeft + rise * 0.55 + crest + leftSwell) * layerScale;
 }
 
 void main() {
   vUv = uv;
   vec3 pos = position;
   float eps = 0.35;
-  float h = waveHeight(pos.xy, uTime, uLayer);
-  float hx = waveHeight(pos.xy + vec2(eps, 0.0), uTime, uLayer);
-  float hy = waveHeight(pos.xy + vec2(0.0, eps), uTime, uLayer);
+  float h = liquidityField(pos.xy, uTime, uLayer);
+  float hx = liquidityField(pos.xy + vec2(eps, 0.0), uTime, uLayer);
+  float hy = liquidityField(pos.xy + vec2(0.0, eps), uTime, uLayer);
 
-  pos.z += h;
-  vElevation = h;
-  vSlope = length(vec2(hx - h, hy - h)) / eps;
+  // Subtle parallax breathing tilt
+  pos.z += h + uPointer.y * 0.25 * (1.0 - vUv.y);
+  vElev = h;
+  vec2 grad = vec2(hx - h, hy - h) / eps;
+  vSlope = length(grad);
+  vRidge = clamp(smoothstep(-0.6, 2.2, h), 0.0, 1.0);
 
   vec4 wp = modelMatrix * vec4(pos, 1.0);
   vWorldPos = wp.xyz;
@@ -119,439 +195,206 @@ void main() {
 }
 `;
 
-const WAVE_FRAG = /* glsl */ `
+const WAVE_SURFACE_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uLayer;
 uniform float uOpacity;
 varying vec3 vWorldPos;
 varying vec2 vUv;
-varying float vElevation;
+varying float vElev;
 varying float vSlope;
+varying float vRidge;
 
 void main() {
-  // Smooth flowing longitudinal depth contours (NOT a blocky square grid)
-  float flowCoord = vUv.y * 28.0 + uTime * 0.22 * (uLayer < 0.5 ? 1.0 : -0.6);
-  float streamLine = abs(fract(flowCoord) - 0.5);
-  float lateralLine = smoothstep(0.455, 0.494, streamLine);
+  // Smooth organic bathymetric iso-contour lines (zero square grid lines!)
+  float slopeWidth = clamp(vSlope * 0.045, 0.012, 0.055);
+  float elevCoord = vElev * 2.55 - uTime * 0.08 * (uLayer + 1.0);
+  float isoDist = abs(fract(elevCoord) - 0.5);
+  float contour = smoothstep(0.47 - slopeWidth, 0.496, isoDist);
 
-  // Elevation isotherms simulating institutional liquidity bathymetry
-  float elevFreq = vElevation * 3.4 + 0.5;
-  float contourDist = abs(fract(elevFreq) - 0.5);
-  float contour = smoothstep(0.445, 0.492, contourDist);
+  // Delicate secondary harmonic flow contours drifting smoothly across the entire width
+  float streamCoord = (vUv.y * 30.0 + sin(vWorldPos.x * 0.14 + uTime * 0.22) * 0.85) + uTime * 0.16;
+  float streamDist = abs(fract(streamCoord) - 0.5);
+  float streamLine = smoothstep(0.455, 0.495, streamDist);
 
-  // Subtle cross-harmonic shimmer lines flowing horizontally
-  float sweep = sin(vWorldPos.x * 0.22 - uTime * 0.55 + vElevation * 1.6) * 0.5 + 0.5;
-  sweep = pow(sweep, 7.0);
+  // Sweeping liquidity impulse wave gliding from left to right across crests
+  float sweepPhase = sin(vWorldPos.x * 0.16 - uTime * 0.62 + vElev * 1.1) * 0.5 + 0.5;
+  float s2 = sweepPhase * sweepPhase;
+  float sweep = s2 * s2 * s2;
 
-  vec3 abyss = vec3(0.014, 0.032, 0.088);
-  vec3 electric = vec3(0.16, 0.49, 1.0);
-  vec3 ice = vec3(0.68, 0.89, 1.0);
-  vec3 violet = vec3(0.45, 0.28, 0.90);
+  vec3 deepNavy = vec3(0.018, 0.044, 0.125);
+  vec3 electric = vec3(0.14, 0.47, 1.0);
+  vec3 iceBlue = vec3(0.64, 0.88, 1.0);
+  vec3 violet = vec3(0.44, 0.25, 0.88);
 
-  float crest = smoothstep(-0.55, 1.45, vElevation);
-  vec3 baseCol = mix(abyss, electric, crest * 0.36);
-  baseCol = mix(baseCol, violet, (1.0 - crest) * 0.24 * (1.0 - smoothstep(-6.0, 8.0, vWorldPos.x)));
-
-  // Fresnel grazing reflection sheen
+  // Smooth surface body tint + Fresnel rim sheen
   vec3 viewDir = normalize(cameraPosition - vWorldPos);
-  float fresnel = pow(1.0 - max(dot(viewDir, vec3(0.0, 1.0, 0.0)), 0.0), 2.5);
+  float ndotv = clamp(abs(dot(viewDir, normalize(vec3(0.0, 1.0, 0.18)))), 0.0, 1.0);
+  float fBase = 1.0 - ndotv;
+  float fresnel = fBase * fBase * sqrt(max(fBase, 0.0));
 
-  vec3 col = baseCol;
-  col += mix(electric, ice, crest) * contour * (0.34 + 0.58 * crest);
-  col += mix(violet, electric, crest) * lateralLine * 0.24;
-  col += ice * sweep * (0.26 + 0.32 * vSlope);
-  col += mix(electric, ice, 0.55) * fresnel * 0.26;
+  vec3 body = mix(deepNavy, violet, (1.0 - vRidge) * 0.30);
+  body = mix(body, electric, vRidge * 0.34);
 
-  // Radial & distance fade into atmospheric horizon fog
-  float edgeX = smoothstep(0.0, 0.16, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));
-  float edgeY = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.68, 1.0, vUv.y));
-  float distFade = exp(-max(0.0, -vWorldPos.z - 5.0) * 0.055);
-  float lineEnergy = clamp(contour * 0.78 + lateralLine * 0.38 + sweep * 0.42 + crest * 0.22 + fresnel * 0.22, 0.0, 1.0);
+  vec3 col = body * 0.55;
+  col += mix(electric, iceBlue, vRidge) * contour * (0.48 + 0.58 * vRidge);
+  col += mix(violet, electric, 0.38 + 0.45 * vRidge) * streamLine * (0.20 + 0.24 * vRidge);
+  col += iceBlue * sweep * (0.24 + 0.32 * vRidge + 0.22 * vSlope);
+  col += mix(electric, iceBlue, 0.6) * fresnel * 0.28;
 
-  // Subtle calm under left-side headline
-  float heroCalm = smoothstep(-9.5, 1.5, vWorldPos.x) * 0.58 + 0.42;
-  float alpha = lineEnergy * edgeX * edgeY * distFade * uOpacity * heroCalm;
+  // Seamless fade ONLY on front/back depth edge — NEVER clipped horizontally inside the viewport
+  float edgeY = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.76, 1.0, vUv.y));
+  float distFade = exp(-max(0.0, -vWorldPos.z - 6.0) * 0.048);
 
-  gl_FragColor = vec4(col, alpha);
-}
-`;
+  // Gentle calm directly under left-upper headline while keeping flowing structure alive full width
+  float leftCalm = smoothstep(-14.0, 2.5, vWorldPos.x) * 0.52 + 0.48;
 
-const FLOOR_VERT = /* glsl */ `
-varying vec2 vUv;
-varying vec3 vWorldPos;
-void main() {
-  vUv = uv;
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vWorldPos = wp.xyz;
-  gl_Position = projectionMatrix * viewMatrix * wp;
-}
-`;
+  float energy = clamp(contour * 0.78 + streamLine * 0.34 + sweep * 0.45 + vRidge * 0.20 + fresnel * 0.26, 0.0, 1.0);
+  float alpha = energy * edgeY * distFade * leftCalm * uOpacity;
 
-const FLOOR_FRAG = /* glsl */ `
-uniform float uTime;
-varying vec2 vUv;
-varying vec3 vWorldPos;
-
-void main() {
-  // Ultra-refined concentric radar/liquidity horizon rings on dark obsidian plane
-  vec2 center = vWorldPos.xz - vec2(1.4, -2.2);
-  float r = length(center);
-
-  float rings = abs(fract(r * 0.34) - 0.5);
-  float ringLine = smoothstep(0.476, 0.495, rings) * smoothstep(1.0, 3.0, r) * (1.0 - smoothstep(4.5, 20.0, r));
-
-  // Faint perspective latitude lines receding horizontally
-  float hLines = abs(fract((vWorldPos.z + uTime * 0.26) * 0.38) - 0.5);
-  float hLine = smoothstep(0.478, 0.496, hLines) * 0.42;
-
-  // Radial obsidian reflection sheen under candlestick arc
-  float glowPool = exp(-dot(center * vec2(0.14, 0.22), center * vec2(0.14, 0.22)));
-  float violetPool = exp(-dot((vWorldPos.xz - vec2(5.2, -5.0)) * vec2(0.16, 0.20), (vWorldPos.xz - vec2(5.2, -5.0)) * vec2(0.16, 0.20)));
-
-  vec3 electric = vec3(0.18, 0.48, 0.98);
-  vec3 ice = vec3(0.68, 0.88, 1.0);
-  vec3 violet = vec3(0.46, 0.28, 0.92);
-
-  vec3 col = electric * glowPool * 0.14 + violet * violetPool * 0.10;
-  col += mix(electric, ice, glowPool) * ringLine * 0.24;
-  col += electric * hLine * 0.15 * glowPool;
-
-  float edgeFade = smoothstep(0.0, 0.18, vUv.x) * (1.0 - smoothstep(0.82, 1.0, vUv.x))
-                 * smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.65, 1.0, vUv.y));
-  float alpha = clamp((ringLine * 0.72 + hLine * 0.38 + glowPool * 0.45 + violetPool * 0.26) * edgeFade, 0.0, 0.72);
-
-  gl_FragColor = vec4(col, alpha);
-}
-`;
-
-const CANDLE_BODY_VERT = /* glsl */ `
-attribute float aBull;
-attribute float aPhase;
-attribute float aGlow;
-varying vec3 vNormalW;
-varying vec3 vWorldPos;
-varying vec2 vUv;
-varying float vBull;
-varying float vGlow;
-varying float vPhase;
-
-void main() {
-  vUv = uv;
-  vBull = aBull;
-  vGlow = aGlow;
-  vPhase = aPhase;
-
-  mat4 m = modelMatrix;
-  #ifdef USE_INSTANCING
-    m = modelMatrix * instanceMatrix;
-  #endif
-
-  vec4 wp = m * vec4(position, 1.0);
-  vWorldPos = wp.xyz;
-  vNormalW = normalize(mat3(m) * normal);
-  gl_Position = projectionMatrix * viewMatrix * wp;
-}
-`;
-
-const CANDLE_BODY_FRAG = /* glsl */ `
-uniform float uTime;
-uniform float uOpacityScale;
-varying vec3 vNormalW;
-varying vec3 vWorldPos;
-varying vec2 vUv;
-varying float vBull;
-varying float vGlow;
-varying float vPhase;
-
-void main() {
-  vec3 viewDir = normalize(cameraPosition - vWorldPos);
-  vec3 n = normalize(vNormalW);
-
-  // Studio-grade Fresnel glass rim lighting
-  float fresnel = pow(1.0 - max(abs(dot(n, viewDir)), 0.0), 2.0);
-
-  // Subtle vertical specular gradient inside translucent crystalline body (UV is 0..1)
-  float vertGrad = smoothstep(0.0, 1.0, vUv.y);
-  float edgeX = smoothstep(0.36, 0.495, abs(vUv.x - 0.5));
-  float edgeY = smoothstep(0.41, 0.495, abs(vUv.y - 0.5));
-  float border = max(edgeX, edgeY);
-
-  // Bullish: electric blue -> luminous ice blue top
-  vec3 bullLow = vec3(0.07, 0.28, 0.84);
-  vec3 bullHigh = vec3(0.56, 0.86, 1.0);
-  // Bearish: deep sapphire slate -> restrained violet rim
-  vec3 bearLow = vec3(0.10, 0.14, 0.34);
-  vec3 bearHigh = vec3(0.50, 0.35, 0.92);
-
-  vec3 lowC = mix(bearLow, bullLow, vBull);
-  vec3 highC = mix(bearHigh, bullHigh, vBull);
-  vec3 col = mix(lowC, highC, 0.18 + 0.82 * vertGrad);
-
-  // Soft travelling internal shimmer wave
-  float breath = 0.88 + 0.12 * sin(uTime * 1.4 + vPhase * 6.2831);
-  col *= (0.85 + 0.38 * vGlow) * breath;
-
-  // Crisp reflective ice-blue edge highlights catching studio light
-  vec3 rimColor = mix(vec3(0.68, 0.56, 1.0), vec3(0.86, 0.96, 1.0), vBull);
-  col += rimColor * (fresnel * 0.78 + border * 0.48);
-
-  // Luminous cap sheen at top/bottom faces
-  float capFace = smoothstep(0.8, 0.98, abs(n.y));
-  col += rimColor * capFace * 0.42;
-
-  float alpha = mix(0.46, 0.84, fresnel * 0.6 + border * 0.35 + capFace * 0.25) * uOpacityScale;
-  gl_FragColor = vec4(col, alpha);
-}
-`;
-
-const STREAM_VERT = /* glsl */ `
-attribute float aArc;
-varying float vArc;
-void main() {
-  vArc = aArc;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}
-`;
-
-const STREAM_FRAG = /* glsl */ `
-uniform float uTime;
-uniform float uSpeed;
-uniform float uOffset;
-uniform float uBaseAlpha;
-uniform vec3 uColorA;
-uniform vec3 uColorB;
-varying float vArc;
-
-void main() {
-  // Smooth continuous data pulse gliding along the spline
-  float head = fract(uTime * uSpeed + uOffset);
-  float dist = fract(head - vArc + 1.0);
-  float pulse = exp(-dist * 9.5) * smoothstep(0.0, 0.03, dist);
-  float pulse2 = exp(-fract(head + 0.5 - vArc + 1.0) * 14.0) * 0.48;
-
-  // Subtle fade at curve ends
-  float endFade = smoothstep(0.0, 0.14, vArc) * (1.0 - smoothstep(0.86, 1.0, vArc));
-
-  vec3 col = mix(uColorA, uColorB, clamp(vArc * 0.85 + pulse * 0.6, 0.0, 1.0));
-  col += vec3(0.82, 0.93, 1.0) * (pulse * 0.9 + pulse2 * 0.5);
-
-  float alpha = (uBaseAlpha + pulse * 0.72 + pulse2 * 0.42) * endFade;
   gl_FragColor = vec4(col, alpha);
 }
 `;
 
 const RIBBON_VERT = /* glsl */ `
-varying vec2 vUv;
-varying vec3 vWorldPos;
 uniform float uTime;
 uniform float uShift;
+uniform float uAmp;
+varying vec2 vUv;
+varying float vDepthFade;
 
 void main() {
   vUv = uv;
-  vec3 p = position;
-  p.y += sin(p.x * 0.34 + uTime * 0.46 + uShift) * 0.24;
-  p.z += cos(p.x * 0.28 - uTime * 0.32 + uShift) * 0.18;
-  vec4 wp = modelMatrix * vec4(p, 1.0);
-  vWorldPos = wp.xyz;
+  vec3 pos = position;
+  float wave = sin(pos.x * 0.19 + uTime * 0.36 + uShift) * uAmp
+             + cos(pos.x * 0.11 - uTime * 0.24 + uShift * 1.4) * (uAmp * 0.55);
+  pos.y += wave;
+  pos.z += cos(pos.x * 0.14 + uTime * 0.22 + uShift) * (uAmp * 0.45);
+  vec4 wp = modelMatrix * vec4(pos, 1.0);
+  vDepthFade = exp(-max(0.0, -wp.z - 5.0) * 0.042);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }
 `;
 
 const RIBBON_FRAG = /* glsl */ `
 uniform float uTime;
-uniform float uShift;
+uniform float uSpeed;
+uniform float uOffset;
+uniform float uOpacity;
+uniform float uGlowMode;
 uniform vec3 uColorA;
 uniform vec3 uColorB;
-uniform float uOpacity;
 varying vec2 vUv;
-varying vec3 vWorldPos;
+varying float vDepthFade;
 
 void main() {
-  float pulse = pow(sin(vUv.x * 9.0 - uTime * 0.85 + uShift) * 0.5 + 0.5, 4.0);
-  float crossFade = smoothstep(0.0, 0.45, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
-  float endFade = smoothstep(0.0, 0.18, vUv.x) * (1.0 - smoothstep(0.82, 1.0, vUv.x));
-  vec3 col = mix(uColorA, uColorB, vUv.x);
-  col += vec3(0.75, 0.91, 1.0) * pulse * 0.55;
-  float alpha = (0.34 + pulse * 0.46) * crossFade * endFade * uOpacity;
+  // Smooth Gaussian profile across the ribbon width for silky glowing light filaments (zero flat edges)
+  float across = (vUv.y - 0.5) * 2.0;
+  float soft = exp(-across * across * mix(3.2, 7.5, uGlowMode));
+  float core = exp(-across * across * 26.0);
+
+  // Continuous travelling order-flow light pulses
+  float head1 = fract(uTime * uSpeed + uOffset);
+  float d1 = fract(head1 - vUv.x + 1.0);
+  float pulse1 = exp(-d1 * 11.0) * smoothstep(0.0, 0.025, d1);
+
+  float head2 = fract(uTime * (uSpeed * 0.72) + uOffset + 0.48);
+  float d2 = fract(head2 - vUv.x + 1.0);
+  float pulse2 = exp(-d2 * 16.0) * smoothstep(0.0, 0.025, d2) * 0.58;
+
+  // Seamless end taper far outside viewport
+  float endFade = smoothstep(0.0, 0.10, vUv.x) * (1.0 - smoothstep(0.90, 1.0, vUv.x));
+
+  vec3 baseCol = mix(uColorA, uColorB, smoothstep(0.05, 0.92, vUv.x));
+  vec3 iceHighlight = vec3(0.82, 0.95, 1.0);
+  vec3 col = baseCol * (soft * 0.85 + core * 0.65);
+  col += iceHighlight * (pulse1 * (soft * 0.95 + core * 1.15) + pulse2 * (soft * 0.65 + core * 0.8));
+
+  float alpha = (soft * 0.34 + core * 0.42 + pulse1 * 0.82 + pulse2 * 0.52) * endFade * vDepthFade * uOpacity;
   gl_FragColor = vec4(col, alpha);
 }
 `;
 
-const NODE_VERT = /* glsl */ `
-attribute float aSize;
-attribute float aSeed;
+const VEIL_VERT = /* glsl */ `
 uniform float uTime;
-uniform float uPR;
-varying float vSeed;
-varying float vAlpha;
+uniform float uShift;
+varying vec2 vUv;
 
 void main() {
-  vSeed = aSeed;
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  float pulse = 0.72 + 0.28 * sin(uTime * 1.55 + aSeed * 18.0);
-  gl_PointSize = aSize * uPR * (12.0 / max(-mv.z, 4.0)) * pulse;
-  vAlpha = pulse * smoothstep(1.5, 4.0, -mv.z) * (1.0 - smoothstep(12.0, 32.0, -mv.z));
-  gl_Position = projectionMatrix * mv;
+  vUv = uv;
+  vec3 pos = position;
+  pos.y += sin(pos.x * 0.14 + uTime * 0.25 + uShift) * 0.65;
+  pos.z += cos(pos.x * 0.10 - uTime * 0.18 + uShift) * 0.45;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
 }
 `;
 
-const NODE_FRAG = /* glsl */ `
-varying float vSeed;
-varying float vAlpha;
+const VEIL_FRAG = /* glsl */ `
+uniform float uTime;
+uniform float uShift;
+uniform float uOpacity;
+uniform vec3 uColorA;
+uniform vec3 uColorB;
+varying vec2 vUv;
 
 void main() {
-  // Strictly soft circular radial glow — zero square edges
-  float d = length(gl_PointCoord - vec2(0.5));
-  if (d > 0.5) discard;
-  float core = 1.0 - smoothstep(0.0, 0.16, d);
-  float halo = pow(1.0 - smoothstep(0.0, 0.5, d), 2.2);
-  vec3 c = mix(vec3(0.45, 0.76, 1.0), vec3(0.68, 0.52, 1.0), step(0.65, vSeed));
-  vec3 col = mix(c, vec3(0.92, 0.97, 1.0), core * 0.85);
-  gl_FragColor = vec4(col, (halo * 0.65 + core * 0.75) * vAlpha);
+  // Pure Gaussian translucent aurora veil — zero hard geometric edges
+  float y = (vUv.y - 0.5) * 2.0;
+  float band = exp(-y * y * 4.5);
+  float shimmer = 0.72 + 0.28 * sin(vUv.x * 8.0 - uTime * 0.52 + uShift);
+  float endFade = smoothstep(0.0, 0.16, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));
+  vec3 col = mix(uColorA, uColorB, vUv.x * 0.85 + 0.15 * sin(uTime * 0.2 + uShift));
+  float alpha = band * shimmer * endFade * uOpacity;
+  gl_FragColor = vec4(col, alpha);
 }
 `;
 
 /* -------------------------------------------------------------------------- */
-/*  Deterministic Market Structure Generator                                  */
+/*  Geometry Builders (Wide Edge-to-Edge Ribbons & Veils — Zero Boxes)        */
 /* -------------------------------------------------------------------------- */
 
-type CandleSpec = {
-  x: number;
-  z: number;
-  baseOpen: number;
-  baseClose: number;
-  wickHighExt: number;
-  wickLowExt: number;
-  bull: boolean;
-  phase: number;
-  scaleW: number;
-  glow: number;
-};
-
-function generateMarketSequence(count: number): {
-  candles: CandleSpec[];
-  swingHighs: THREE.Vector3[];
-  swingLows: THREE.Vector3[];
-  liquidityLevels: { y: number; xStart: number; xEnd: number; z: number }[];
-} {
-  // Curated institutional wave structure: accumulation -> liquidity sweep -> displacement expansion -> pullback -> continuation
-  const anchorPrices = [
-    -1.05, -0.82, -0.94, -0.68, -0.52, -0.74, -0.96, -1.18, // Accumulation & sell-side sweep
-    -0.88, -0.45, -0.10, 0.24, 0.12, 0.42, 0.76, 0.58,      // Displacement rally (BOS)
-    0.36, 0.18, 0.32, 0.64, 0.96, 1.24, 1.08, 1.38,         // Order block mitigation & leg up
-    1.16, 0.92, 1.12, 1.48, 1.72, 1.54, 1.26, 1.44,         // Liquidity expansion & equilibrium
-    1.68, 1.94, 1.76, 1.52, 1.66, 1.98, 2.24, 2.08,         // Premium continuation wave
-    2.36, 2.52, 2.28, 2.48,                                 // Institutional apex
-  ];
-
-  const candles: CandleSpec[] = [];
-  const total = Math.min(count, anchorPrices.length - 1);
-
-  for (let i = 0; i < total; i++) {
-    const t = i / Math.max(1, total - 1);
-    // Graceful sweeping perspective arc from lower-center-left into upper-right distance
-    const x = THREE.MathUtils.lerp(-3.6, 8.8, t);
-    const z = Math.sin(t * Math.PI * 1.18) * -2.2 - t * 3.8 + 0.6;
-
-    const baseOpen = anchorPrices[i];
-    const baseClose = anchorPrices[i + 1];
-    const body = Math.abs(baseClose - baseOpen);
-    const bull = baseClose >= baseOpen;
-
-    // Deterministic refined wicks (slender, proportional, never noisy)
-    const wSeedA = Math.abs(Math.sin(i * 4.13 + 0.9));
-    const wSeedB = Math.abs(Math.cos(i * 2.71 + 1.4));
-    const wickHighExt = 0.16 + wSeedA * 0.38 + (i === 14 || i === 28 || i === 38 ? 0.24 : 0);
-    const wickLowExt = 0.16 + wSeedB * 0.38 + (i === 7 || i === 17 ? 0.28 : 0);
-
-    // Subtle institutional depth taper
-    const scaleW = THREE.MathUtils.lerp(0.145, 0.115, t);
-    const glow = THREE.MathUtils.clamp(body * 2.1 + 0.25, 0.2, 1.0);
-
-    candles.push({
-      x,
-      z,
-      baseOpen,
-      baseClose,
-      wickHighExt,
-      wickLowExt,
-      bull,
-      phase: (i * 0.19) % 1,
-      scaleW,
-      glow,
-    });
-  }
-
-  // Extract major structural swing highs & lows for razor-thin BOS / market structure lines
-  const highIndices = [1, 4, 11, 14, 21, 28, 33, 38, 41];
-  const lowIndices = [0, 7, 12, 17, 25, 30, 35, 39];
-
-  const swingHighs = highIndices
-    .filter((idx) => idx < candles.length)
-    .map((idx) => {
-      const c = candles[idx];
-      return new THREE.Vector3(c.x, Math.max(c.baseOpen, c.baseClose) + c.wickHighExt, c.z);
-    });
-
-  const swingLows = lowIndices
-    .filter((idx) => idx < candles.length)
-    .map((idx) => {
-      const c = candles[idx];
-      return new THREE.Vector3(c.x, Math.min(c.baseOpen, c.baseClose) - c.wickLowExt, c.z);
-    });
-
-  const liquidityLevels = [
-    { y: 1.08, xStart: candles[4]?.x ?? -1.5, xEnd: candles[22]?.x ?? 4.0, z: -1.4 },
-    { y: 1.98, xStart: candles[16]?.x ?? 1.5, xEnd: candles[38]?.x ?? 7.8, z: -2.6 },
-    { y: -1.26, xStart: candles[0]?.x ?? -3.2, xEnd: candles[15]?.x ?? 1.8, z: -0.6 },
-  ];
-
-  return { candles, swingHighs, swingLows, liquidityLevels };
-}
-
-function buildSplineGeometry(points: THREE.Vector3[], segments = 140): THREE.BufferGeometry {
-  const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.5);
-  const sampled = curve.getPoints(segments);
-  const positions = new Float32Array(sampled.length * 3);
-  const arcs = new Float32Array(sampled.length);
-
-  for (let i = 0; i < sampled.length; i++) {
-    positions[i * 3] = sampled[i].x;
-    positions[i * 3 + 1] = sampled[i].y;
-    positions[i * 3 + 2] = sampled[i].z;
-    arcs[i] = i / (sampled.length - 1);
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute("aArc", new THREE.BufferAttribute(arcs, 1));
-  return geo;
-}
-
-function buildRibbonGeometry(points: THREE.Vector3[], width: number, segments = 120): THREE.BufferGeometry {
+function buildCurvedRibbon(
+  points: THREE.Vector3[],
+  width: number,
+  segments = 160,
+  normalTilt = 0,
+): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.5);
   const positions = new Float32Array((segments + 1) * 2 * 3);
   const uvs = new Float32Array((segments + 1) * 2 * 2);
   const indices: number[] = [];
 
+  const tangent = new THREE.Vector3();
+  const side = new THREE.Vector3();
+  const up = new THREE.Vector3(0, Math.cos(normalTilt), Math.sin(normalTilt)).normalize();
+  const fallbackUp = new THREE.Vector3(0, 0, 1);
+
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
     const p = curve.getPoint(t);
-    const half = width * 0.5;
+    curve.getTangent(t, tangent).normalize();
 
-    // Ribbon edge 0
+    side.crossVectors(tangent, up);
+    if (side.lengthSq() < 0.001) {
+      side.crossVectors(tangent, fallbackUp);
+    }
+    side.normalize();
+
+    // Gentle organic width taper near outer extremities
+    const profile = 0.65 + 0.35 * Math.sin(t * Math.PI);
+    const half = width * 0.5 * profile;
+
     const v0 = i * 2;
-    positions[v0 * 3] = p.x;
-    positions[v0 * 3 + 1] = p.y - half;
-    positions[v0 * 3 + 2] = p.z;
+    positions[v0 * 3] = p.x - side.x * half;
+    positions[v0 * 3 + 1] = p.y - side.y * half;
+    positions[v0 * 3 + 2] = p.z - side.z * half;
     uvs[v0 * 2] = t;
     uvs[v0 * 2 + 1] = 0;
 
-    // Ribbon edge 1
     const v1 = i * 2 + 1;
-    positions[v1 * 3] = p.x;
-    positions[v1 * 3 + 1] = p.y + half;
-    positions[v1 * 3 + 2] = p.z;
+    positions[v1 * 3] = p.x + side.x * half;
+    positions[v1 * 3 + 1] = p.y + side.y * half;
+    positions[v1 * 3 + 2] = p.z + side.z * half;
     uvs[v1 * 2] = t;
     uvs[v1 * 2 + 1] = 1;
 
@@ -599,14 +442,7 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
 
     const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
-    renderer.setClearColor(0x02050c, 1);
-
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x030714, 0.042);
-
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 90);
-    const baseCamPos = new THREE.Vector3(0.4, 2.35, 11.2);
-    const baseLookAt = new THREE.Vector3(1.8, 0.45, -2.1);
+    renderer.setClearColor(0x04070e, 1);
 
     const disposables: Array<{ dispose: () => void }> = [];
     const track = <T extends { dispose: () => void }>(item: T): T => {
@@ -614,134 +450,167 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       return item;
     };
 
-    /* ---- 1. Deep Atmospheric Sky Plane ---- */
-    const skyGeo = track(new THREE.PlaneGeometry(2, 2));
-    const skyMat = track(
+    /* ---- 1. Full-Bleed Volumetric Backdrop Pass ---- */
+    const backdropScene = new THREE.Scene();
+    const backdropCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const backdropGeo = track(new THREE.PlaneGeometry(2, 2));
+    const backdropMat = track(
       new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
           uAspect: { value: 1.6 },
+          uPointer: { value: new THREE.Vector2(0, 0) },
         },
-        vertexShader: SKY_VERT,
-        fragmentShader: SKY_FRAG,
+        vertexShader: BACKDROP_VERT,
+        fragmentShader: BACKDROP_FRAG,
         depthWrite: false,
         depthTest: false,
       }),
     );
-    const skyScene = new THREE.Scene();
-    const skyCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    skyScene.add(new THREE.Mesh(skyGeo, skyMat));
+    backdropScene.add(new THREE.Mesh(backdropGeo, backdropMat));
 
-    /* ---- 2. Root World Group for subtle parallax framing ---- */
+    /* ---- 2. Main 3D Perspective Scene ---- */
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x04070e, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+    const baseCamPos = new THREE.Vector3(0.0, 3.0, 13.5);
+    const baseLookAt = new THREE.Vector3(1.2, 0.25, -4.0);
+
     const world = new THREE.Group();
     scene.add(world);
 
-    /* ---- 3. Dark Reflective Obsidian Floor Plane ---- */
-    const floorGeo = track(new THREE.PlaneGeometry(36, 26, 1, 1));
-    const floorMat = track(
-      new THREE.ShaderMaterial({
-        uniforms: { uTime: { value: 0 } },
-        vertexShader: FLOOR_VERT,
-        fragmentShader: FLOOR_FRAG,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.set(1.5, -2.2, -3.5);
-    world.add(floorMesh);
+    /* ---- 3. Seamless Edge-to-Edge 3D Liquidity Topography Layers ---- */
+    const segX = small ? 96 : 156;
+    const segY = small ? 48 : 80;
+    const waveMats: THREE.ShaderMaterial[] = [];
 
-    /* ---- 4. Flowing 3D Liquidity Waves (Dual Layered Shader Meshes) ---- */
-    const waveSegX = small ? 84 : 132;
-    const waveSegY = small ? 48 : 76;
+    const waveLayerConfigs = [
+      { width: 68, height: 24, y: -2.25, z: -4.2, rotX: -Math.PI / 2 + 0.09, layer: 0.0, opacity: 0.88 },
+      { width: 72, height: 26, y: -3.15, z: -7.6, rotX: -Math.PI / 2 + 0.13, layer: 1.0, opacity: 0.52 },
+      { width: 76, height: 26, y: -1.4, z: -12.0, rotX: -Math.PI / 2 + 0.22, layer: 2.0, opacity: 0.34 },
+    ];
 
-    const waveGeo1 = track(new THREE.PlaneGeometry(32, 20, waveSegX, waveSegY));
-    const waveMat1 = track(
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 },
-          uLayer: { value: 0.0 },
-          uOpacity: { value: 0.85 },
-        },
-        vertexShader: WAVE_VERT,
-        fragmentShader: WAVE_FRAG,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    const wave1 = new THREE.Mesh(waveGeo1, waveMat1);
-    wave1.rotation.x = -Math.PI / 2 + 0.06;
-    wave1.position.set(1.6, -1.78, -4.4);
-    world.add(wave1);
+    for (const cfg of waveLayerConfigs) {
+      const geo = track(
+        new THREE.PlaneGeometry(
+          cfg.width,
+          cfg.height,
+          Math.round(segX * (cfg.layer === 0 ? 1 : 0.72)),
+          Math.round(segY * (cfg.layer === 0 ? 1 : 0.72)),
+        ),
+      );
+      const mat = track(
+        new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uLayer: { value: cfg.layer },
+            uOpacity: { value: cfg.opacity },
+            uPointer: { value: new THREE.Vector2(0, 0) },
+          },
+          vertexShader: WAVE_SURFACE_VERT,
+          fragmentShader: WAVE_SURFACE_FRAG,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      waveMats.push(mat);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = cfg.rotX;
+      mesh.position.set(0, cfg.y, cfg.z);
+      world.add(mesh);
+    }
 
-    const waveGeo2 = track(new THREE.PlaneGeometry(30, 16, Math.round(waveSegX * 0.72), Math.round(waveSegY * 0.72)));
-    const waveMat2 = track(
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 },
-          uLayer: { value: 1.0 },
-          uOpacity: { value: 0.44 },
-        },
-        vertexShader: WAVE_VERT,
-        fragmentShader: WAVE_FRAG,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    const wave2 = new THREE.Mesh(waveGeo2, waveMat2);
-    wave2.rotation.x = -Math.PI / 2 + 0.11;
-    wave2.position.set(1.2, -2.5, -6.8);
-    world.add(wave2);
-
-    /* ---- 5. Graceful Liquidity Corridor Silk Ribbons ---- */
-    const ribbonConfigs = [
+    /* ---- 4. Soft Translucent Volumetric Aurora Veils (No Hard Edges) ---- */
+    const veilMats: THREE.ShaderMaterial[] = [];
+    const veilConfigs = [
       {
         pts: [
-          new THREE.Vector3(-9.5, -1.4, -4.8),
-          new THREE.Vector3(-3.2, -0.5, -2.2),
-          new THREE.Vector3(1.8, 0.75, -1.8),
-          new THREE.Vector3(6.2, 1.85, -3.5),
-          new THREE.Vector3(12.2, 2.55, -5.8),
+          new THREE.Vector3(-26, -2.2, -7.2),
+          new THREE.Vector3(-9, -0.7, -4.6),
+          new THREE.Vector3(3, 1.35, -3.4),
+          new THREE.Vector3(14, 2.55, -5.2),
+          new THREE.Vector3(28, 3.3, -8.5),
         ],
-        width: 0.42,
+        width: 3.4,
         shift: 0.0,
-        a: new THREE.Color(0x1f62ff),
-        b: new THREE.Color(0x88cbff),
-        opacity: 0.30,
+        opacity: 0.22,
+        a: 0x1655f2,
+        b: 0x7ac7ff,
       },
       {
         pts: [
-          new THREE.Vector3(-10.2, -2.0, -6.2),
-          new THREE.Vector3(-2.6, -1.1, -3.4),
-          new THREE.Vector3(2.8, 0.15, -2.8),
-          new THREE.Vector3(7.6, 1.1, -4.9),
-          new THREE.Vector3(13.0, 1.65, -7.2),
+          new THREE.Vector3(-28, -2.8, -9.8),
+          new THREE.Vector3(-10, -1.6, -7.0),
+          new THREE.Vector3(4, 0.35, -5.8),
+          new THREE.Vector3(16, 1.45, -7.8),
+          new THREE.Vector3(30, 2.1, -11.0),
         ],
-        width: 0.56,
-        shift: 2.3,
-        a: new THREE.Color(0x5b3fd6),
-        b: new THREE.Color(0x3a8aff),
-        opacity: 0.22,
+        width: 4.2,
+        shift: 2.1,
+        opacity: 0.16,
+        a: 0x5c34c9,
+        b: 0x2b7aff,
       },
     ];
 
+    for (const vc of veilConfigs) {
+      const vGeo = track(buildCurvedRibbon(vc.pts, vc.width, small ? 80 : 128, 1.1));
+      const vMat = track(
+        new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uShift: { value: vc.shift },
+            uOpacity: { value: vc.opacity },
+            uColorA: { value: new THREE.Color(vc.a) },
+            uColorB: { value: new THREE.Color(vc.b) },
+          },
+          vertexShader: VEIL_VERT,
+          fragmentShader: VEIL_FRAG,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      veilMats.push(vMat);
+      world.add(new THREE.Mesh(vGeo, vMat));
+    }
+
+    /* ---- 5. Sweeping 3D Market-Structure Trajectories (Zero Boxes / Zero Squares) ---- */
     const ribbonMats: THREE.ShaderMaterial[] = [];
-    for (const rc of ribbonConfigs) {
-      const rGeo = track(buildRibbonGeometry(rc.pts, rc.width, small ? 72 : 112));
+
+    const addStructureRibbon = (
+      pts: THREE.Vector3[],
+      opts: {
+        width: number;
+        speed: number;
+        offset: number;
+        shift: number;
+        amp: number;
+        opacity: number;
+        glowMode?: number;
+        colorA: number;
+        colorB: number;
+        segments?: number;
+        tilt?: number;
+      },
+    ) => {
+      const rGeo = track(buildCurvedRibbon(pts, opts.width, opts.segments ?? (small ? 96 : 168), opts.tilt ?? 1.25));
       const rMat = track(
         new THREE.ShaderMaterial({
           uniforms: {
             uTime: { value: 0 },
-            uShift: { value: rc.shift },
-            uColorA: { value: rc.a },
-            uColorB: { value: rc.b },
-            uOpacity: { value: rc.opacity },
+            uSpeed: { value: opts.speed },
+            uOffset: { value: opts.offset },
+            uShift: { value: opts.shift },
+            uAmp: { value: opts.amp },
+            uOpacity: { value: opts.opacity },
+            uGlowMode: { value: opts.glowMode ?? 0.5 },
+            uColorA: { value: new THREE.Color(opts.colorA) },
+            uColorB: { value: new THREE.Color(opts.colorB) },
           },
           vertexShader: RIBBON_VERT,
           fragmentShader: RIBBON_FRAG,
@@ -753,293 +622,161 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       );
       ribbonMats.push(rMat);
       world.add(new THREE.Mesh(rGeo, rMat));
-    }
-
-    /* ---- 6. Centerpiece 3D Institutional Candlestick Arc ---- */
-    const { candles, swingHighs, swingLows, liquidityLevels } = generateMarketSequence(44);
-    const candleCount = candles.length;
-    // Account for worst-case downward waveShift (-0.21) and bodyPulse (-0.04)
-    const minCandleLocalY = candles.reduce(
-      (minY, c) => Math.min(minY, Math.min(c.baseOpen, c.baseClose) - 0.25 - c.wickLowExt),
-      Infinity,
-    );
-
-    const candleGroup = new THREE.Group();
-    candleGroup.position.set(0.2, -0.32, 0.3);
-    world.add(candleGroup);
-
-    // Instanced Candlestick Bodies
-    const bodyGeo = track(new THREE.BoxGeometry(1, 1, 1));
-    const bullArr = new Float32Array(candleCount);
-    const phaseArr = new Float32Array(candleCount);
-    const glowArr = new Float32Array(candleCount);
-    for (let i = 0; i < candleCount; i++) {
-      bullArr[i] = candles[i].bull ? 1.0 : 0.0;
-      phaseArr[i] = candles[i].phase;
-      glowArr[i] = candles[i].glow;
-    }
-    bodyGeo.setAttribute("aBull", new THREE.InstancedBufferAttribute(bullArr, 1));
-    bodyGeo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phaseArr, 1));
-    bodyGeo.setAttribute("aGlow", new THREE.InstancedBufferAttribute(glowArr, 1));
-
-    const bodyMat = track(
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 },
-          uOpacityScale: { value: 1.0 },
-        },
-        vertexShader: CANDLE_BODY_VERT,
-        fragmentShader: CANDLE_BODY_FRAG,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.NormalBlending,
-      }),
-    );
-
-    const bodyMesh = new THREE.InstancedMesh(bodyGeo, bodyMat, candleCount);
-    candleGroup.add(bodyMesh);
-
-    // Soft mirrored reflections cast underneath onto the dark obsidian plane
-    const reflMat = track(
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 },
-          uOpacityScale: { value: 0.22 },
-        },
-        vertexShader: CANDLE_BODY_VERT,
-        fragmentShader: CANDLE_BODY_FRAG,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    const reflMesh = new THREE.InstancedMesh(bodyGeo, reflMat, candleCount);
-    candleGroup.add(reflMesh);
-
-    // Slender luminous candlestick wicks
-    const wickGeo = track(new THREE.CylinderGeometry(0.011, 0.011, 1, 6));
-    const wickMat = track(
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(0x9bd1ff),
-        transparent: true,
-        opacity: 0.56,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    const wickMesh = new THREE.InstancedMesh(wickGeo, wickMat, candleCount);
-    candleGroup.add(wickMesh);
-
-    // Soft vertical specular reflection wicks beneath floor
-    const wickReflMat = track(
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(0x3a7cff),
-        transparent: true,
-        opacity: 0.14,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    const wickReflMesh = new THREE.InstancedMesh(wickGeo, wickReflMat, candleCount);
-    candleGroup.add(wickReflMesh);
-
-    /* ---- 7. Market Structure Formations (BOS Lines & Liquidity Levels) ---- */
-    const streamMats: THREE.ShaderMaterial[] = [];
-
-    const addStream = (
-      pts: THREE.Vector3[],
-      opts: { speed: number; offset: number; baseAlpha: number; colorA: number; colorB: number; segments?: number },
-    ) => {
-      const sGeo = track(buildSplineGeometry(pts, opts.segments ?? 120));
-      const sMat = track(
-        new THREE.ShaderMaterial({
-          uniforms: {
-            uTime: { value: 0 },
-            uSpeed: { value: opts.speed },
-            uOffset: { value: opts.offset },
-            uBaseAlpha: { value: opts.baseAlpha },
-            uColorA: { value: new THREE.Color(opts.colorA) },
-            uColorB: { value: new THREE.Color(opts.colorB) },
-          },
-          vertexShader: STREAM_VERT,
-          fragmentShader: STREAM_FRAG,
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-        }),
-      );
-      streamMats.push(sMat);
-      return new THREE.Line(sGeo, sMat);
     };
 
-    // High-structure trajectory connecting swing highs
-    candleGroup.add(
-      addStream(swingHighs, {
+    // Primary ascending institutional market-structure impulse trajectory (BOS wave)
+    addStructureRibbon(
+      [
+        new THREE.Vector3(-25, -2.55, -2.8),
+        new THREE.Vector3(-12, -1.75, -1.4),
+        new THREE.Vector3(-4.5, -0.85, -0.4),
+        new THREE.Vector3(0.4, -1.35, -0.9),
+        new THREE.Vector3(4.2, 0.72, -1.3),
+        new THREE.Vector3(8.5, 0.18, -2.1),
+        new THREE.Vector3(13.6, 2.05, -3.4),
+        new THREE.Vector3(24.0, 2.85, -5.6),
+      ],
+      {
+        width: 0.34,
         speed: 0.11,
-        offset: 0.12,
-        baseAlpha: 0.18,
-        colorA: 0x2f7cff,
-        colorB: 0x9bd1ff,
-        segments: 150,
-      }),
+        offset: 0.08,
+        shift: 0.2,
+        amp: 0.22,
+        opacity: 0.92,
+        glowMode: 0.65,
+        colorA: 0x1d68ff,
+        colorB: 0x9cd6ff,
+        tilt: 1.48,
+      },
     );
 
-    // Support structure trajectory connecting swing lows
-    candleGroup.add(
-      addStream(swingLows, {
+    // Secondary higher-timeframe structural support / liquidity sweep curve
+    addStructureRibbon(
+      [
+        new THREE.Vector3(-26, -3.1, -3.8),
+        new THREE.Vector3(-11, -2.4, -2.2),
+        new THREE.Vector3(-3.2, -1.9, -1.2),
+        new THREE.Vector3(2.8, -0.65, -1.8),
+        new THREE.Vector3(9.8, 0.48, -2.8),
+        new THREE.Vector3(16.4, 1.35, -4.4),
+        new THREE.Vector3(26.0, 1.95, -6.8),
+      ],
+      {
+        width: 0.26,
         speed: 0.085,
-        offset: 0.56,
-        baseAlpha: 0.15,
-        colorA: 0x6c4cf0,
-        colorB: 0x3b82f6,
-        segments: 150,
-      }),
+        offset: 0.44,
+        shift: 1.7,
+        amp: 0.18,
+        opacity: 0.76,
+        glowMode: 0.5,
+        colorA: 0x6b45f0,
+        colorB: 0x4ca1ff,
+        tilt: 1.38,
+      },
     );
 
-    // Whisper-thin horizontal liquidity pool threshold lines
-    for (let i = 0; i < liquidityLevels.length; i++) {
-      const lvl = liquidityLevels[i];
-      candleGroup.add(
-        addStream(
-          [
-            new THREE.Vector3(lvl.xStart - 0.8, lvl.y, lvl.z),
-            new THREE.Vector3((lvl.xStart + lvl.xEnd) * 0.5, lvl.y, lvl.z - 0.4),
-            new THREE.Vector3(lvl.xEnd + 1.2, lvl.y, lvl.z - 0.8),
-          ],
-          {
-            speed: 0.07 + i * 0.02,
-            offset: i * 0.34,
-            baseAlpha: 0.11,
-            colorA: i === 2 ? 0x7c5cff : 0x3a8aff,
-            colorB: 0xaad8ff,
-            segments: 60,
-          },
-        ),
-      );
-    }
+    // High-order equilibrium curve curving softly through the upper mid-right horizon
+    addStructureRibbon(
+      [
+        new THREE.Vector3(-24, -1.45, -5.6),
+        new THREE.Vector3(-8, -0.35, -3.5),
+        new THREE.Vector3(1.5, 1.15, -2.8),
+        new THREE.Vector3(6.8, 1.92, -3.6),
+        new THREE.Vector3(14.5, 2.72, -5.0),
+        new THREE.Vector3(26, 3.45, -7.8),
+      ],
+      {
+        width: 0.20,
+        speed: 0.095,
+        offset: 0.72,
+        shift: 3.1,
+        amp: 0.20,
+        opacity: 0.62,
+        glowMode: 0.7,
+        colorA: 0x3b82f6,
+        colorB: 0xbde4ff,
+        tilt: 1.42,
+      },
+    );
 
-    /* ---- 8. Subtle Streams of Financial Data (Luminous Background Splines) ---- */
-    const dataStreamCount = small ? 10 : 18;
-    for (let i = 0; i < dataStreamCount; i++) {
-      const frac = i / Math.max(1, dataStreamCount - 1);
-      const baseY = THREE.MathUtils.lerp(-1.9, 3.2, frac);
-      const baseZ = THREE.MathUtils.lerp(-1.2, -9.8, (i * 0.37) % 1);
-      const amp = 0.25 + ((i * 0.53) % 1) * 0.72;
-      const phase = i * 1.15;
+    // Wide sweeping liquidity sweep arcs rising cleanly from lower depths
+    addStructureRibbon(
+      [
+        new THREE.Vector3(-20, -3.2, -1.8),
+        new THREE.Vector3(-7.5, -1.9, -0.5),
+        new THREE.Vector3(1.8, -0.1, -0.2),
+        new THREE.Vector3(9.4, 1.6, -1.8),
+        new THREE.Vector3(20.5, 2.95, -4.5),
+      ],
+      {
+        width: 0.14,
+        speed: 0.14,
+        offset: 0.26,
+        shift: 0.85,
+        amp: 0.15,
+        opacity: 0.72,
+        glowMode: 0.85,
+        colorA: 0x2575ff,
+        colorB: 0xd0eeff,
+        tilt: 1.5,
+      },
+    );
 
+    addStructureRibbon(
+      [
+        new THREE.Vector3(-22, -2.1, -6.4),
+        new THREE.Vector3(-6, -1.2, -4.2),
+        new THREE.Vector3(3.5, 0.25, -3.8),
+        new THREE.Vector3(12, 1.75, -5.6),
+        new THREE.Vector3(24, 2.45, -8.8),
+      ],
+      {
+        width: 0.18,
+        speed: 0.075,
+        offset: 0.61,
+        shift: 2.5,
+        amp: 0.24,
+        opacity: 0.56,
+        glowMode: 0.6,
+        colorA: 0x7c5cff,
+        colorB: 0x62b4ff,
+        tilt: 1.35,
+      },
+    );
+
+    // Delicate ambient full-width market-data flow filaments at layered Z depths
+    const filamentCount = small ? 10 : 16;
+    for (let i = 0; i < filamentCount; i++) {
+      const f = i / Math.max(1, filamentCount - 1);
+      const baseY = THREE.MathUtils.lerp(-2.9, 3.1, f);
+      const baseZ = THREE.MathUtils.lerp(-2.0, -11.5, (i * 0.37) % 1);
+      const waveAmp = 0.28 + ((i * 0.53) % 1) * 0.72;
+      const ph = i * 0.94;
       const pts: THREE.Vector3[] = [];
-      for (let s = 0; s <= 5; s++) {
-        const u = s / 5;
-        const x = THREE.MathUtils.lerp(-12.5, 14.5, u);
-        const y = baseY + Math.sin(u * Math.PI * 1.8 + phase) * amp + (u - 0.3) * (0.45 + (i % 3) * 0.25);
-        const z = baseZ + Math.cos(u * Math.PI * 1.4 - phase) * 1.1;
+      for (let s = 0; s <= 6; s++) {
+        const u = s / 6;
+        const x = THREE.MathUtils.lerp(-27, 29, u);
+        const y = baseY + Math.sin(u * Math.PI * 2.1 + ph) * waveAmp + (u - 0.35) * (0.65 + (i % 3) * 0.35);
+        const z = baseZ + Math.cos(u * Math.PI * 1.5 - ph) * 1.2;
         pts.push(new THREE.Vector3(x, y, z));
       }
 
-      world.add(
-        addStream(pts, {
-          speed: 0.045 + ((i * 0.29) % 1) * 0.085,
-          offset: (i * 0.41) % 1,
-          baseAlpha: 0.04 + (i % 3 === 0 ? 0.045 : 0.015),
-          colorA: i % 4 === 0 ? 0x6f4aff : 0x1d63ff,
-          colorB: i % 3 === 0 ? 0xaad8ff : 0x4ca1ff,
-          segments: 96,
-        }),
-      );
+      addStructureRibbon(pts, {
+        width: 0.06 + (i % 3) * 0.032,
+        speed: 0.042 + ((i * 0.29) % 1) * 0.075,
+        offset: (i * 0.43) % 1,
+        shift: i * 0.7,
+        amp: 0.14 + (i % 3) * 0.06,
+        opacity: i % 3 === 0 ? 0.46 : 0.26,
+        glowMode: 0.85,
+        colorA: i % 4 === 0 ? 0x6f4aff : 0x1a63ff,
+        colorB: i % 3 === 0 ? 0xaad8ff : 0x4ca1ff,
+        segments: small ? 64 : 104,
+        tilt: 1.4,
+      });
     }
 
-    /* ---- 9. Crisp Structural Anchor Nodes (Only on Swing Highs/Lows, NOT a Particle Cloud) ---- */
-    const anchorPts = [...swingHighs, ...swingLows];
-    const nodePos = new Float32Array(anchorPts.length * 3);
-    const nodeSize = new Float32Array(anchorPts.length);
-    const nodeSeed = new Float32Array(anchorPts.length);
-    for (let i = 0; i < anchorPts.length; i++) {
-      nodePos[i * 3] = anchorPts[i].x;
-      nodePos[i * 3 + 1] = anchorPts[i].y;
-      nodePos[i * 3 + 2] = anchorPts[i].z;
-      nodeSize[i] = i < swingHighs.length ? 16 : 12;
-      nodeSeed[i] = (i * 0.27) % 1;
-    }
-
-    const nodeGeo = track(new THREE.BufferGeometry());
-    nodeGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
-    nodeGeo.setAttribute("aSize", new THREE.BufferAttribute(nodeSize, 1));
-    nodeGeo.setAttribute("aSeed", new THREE.BufferAttribute(nodeSeed, 1));
-    const nodeMat = track(
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 },
-          uPR: { value: dpr },
-        },
-        vertexShader: NODE_VERT,
-        fragmentShader: NODE_FRAG,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    candleGroup.add(new THREE.Points(nodeGeo, nodeMat));
-
-    /* ---- Pre-allocated transform helper (zero allocations in frame loop) ---- */
-    const dummy = new THREE.Object3D();
-
-    const updateCandles = (t: number) => {
-      const mirrorY = floorMesh.position.y - candleGroup.position.y;
-      for (let i = 0; i < candleCount; i++) {
-        const c = candles[i];
-        // Gentle living breathing wave along market structure — calm, hypnotic, institutional
-        const waveShift = Math.sin(t * 0.65 + i * 0.34) * 0.14 + Math.cos(t * 0.42 - i * 0.21) * 0.07;
-        const bodyPulse = Math.sin(t * 1.05 + c.phase * Math.PI * 2) * 0.04;
-
-        const open = c.baseOpen + waveShift;
-        const close = c.baseClose + waveShift + bodyPulse;
-        const bodyMin = Math.min(open, close);
-        const bodyMax = Math.max(open, close);
-        const bodyH = Math.max(0.09, bodyMax - bodyMin);
-        const bodyCenterY = (bodyMin + bodyMax) * 0.5;
-
-        const high = bodyMax + c.wickHighExt;
-        const low = bodyMin - c.wickLowExt;
-        const wickH = high - low;
-        const wickCenterY = (high + low) * 0.5;
-
-        // Main candlestick body
-        dummy.position.set(c.x, bodyCenterY, c.z);
-        dummy.rotation.set(0, 0.18, 0);
-        dummy.scale.set(c.scaleW, bodyH, c.scaleW * 0.72);
-        dummy.updateMatrix();
-        bodyMesh.setMatrixAt(i, dummy.matrix);
-
-        // Main candlestick wick
-        dummy.position.set(c.x, wickCenterY, c.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(1, wickH, 1);
-        dummy.updateMatrix();
-        wickMesh.setMatrixAt(i, dummy.matrix);
-
-        // Ground reflection below obsidian horizon plane
-        const reflBodyCenterY = mirrorY - (bodyCenterY - mirrorY) * 0.62;
-        dummy.position.set(c.x, reflBodyCenterY, c.z);
-        dummy.rotation.set(0, 0.18, 0);
-        dummy.scale.set(c.scaleW * 0.96, bodyH * 0.62, c.scaleW * 0.68);
-        dummy.updateMatrix();
-        reflMesh.setMatrixAt(i, dummy.matrix);
-
-        const reflWickCenterY = mirrorY - (wickCenterY - mirrorY) * 0.62;
-        dummy.position.set(c.x, reflWickCenterY, c.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(0.85, wickH * 0.62, 0.85);
-        dummy.updateMatrix();
-        wickReflMesh.setMatrixAt(i, dummy.matrix);
-      }
-
-      bodyMesh.instanceMatrix.needsUpdate = true;
-      wickMesh.instanceMatrix.needsUpdate = true;
-      reflMesh.instanceMatrix.needsUpdate = true;
-      wickReflMesh.instanceMatrix.needsUpdate = true;
-    };
-
-    /* ---- Responsive Resize ---- */
+    /* ---- Responsive Framing ---- */
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
       const w = Math.max(1, Math.round(rect.width));
@@ -1048,33 +785,21 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
 
       renderer.setSize(w, h, false);
       camera.aspect = aspect;
-      skyMat.uniforms.uAspect.value = aspect;
+      backdropMat.uniforms.uAspect.value = aspect;
 
       if (aspect < 0.78) {
-        // Mobile portrait: widen framing and drop focal arc slightly beneath headline
-        camera.fov = 48;
-        baseCamPos.set(1.8, 2.2, 16.5);
-        baseLookAt.set(2.0, 0.85, -2.5);
-        candleGroup.position.set(-0.2, -1.15, 0.0);
+        camera.fov = 50;
+        baseCamPos.set(0.4, 2.75, 16.5);
+        baseLookAt.set(0.8, 0.2, -4.0);
       } else if (aspect < 1.15) {
-        // Tablet / compact window
-        camera.fov = 44;
-        baseCamPos.set(1.0, 2.25, 13.4);
-        baseLookAt.set(1.8, 0.55, -2.2);
-        candleGroup.position.set(0.0, -0.62, 0.15);
+        camera.fov = 45;
+        baseCamPos.set(0.2, 2.9, 14.8);
+        baseLookAt.set(1.0, 0.2, -4.0);
       } else {
-        // Desktop wide cinematic frame
-        camera.fov = 40;
-        baseCamPos.set(0.15, 2.35, 11.2);
-        baseLookAt.set(1.9, 0.42, -2.1);
-        candleGroup.position.set(0.35, -0.35, 0.25);
+        camera.fov = 42;
+        baseCamPos.set(0.0, 3.0, 13.5);
+        baseLookAt.set(1.2, 0.25, -4.0);
       }
-
-      // Keep every candle and wick above the obsidian mirror plane across all breakpoints
-      const floorY = Math.min(-2.2, candleGroup.position.y + minCandleLocalY - 0.12);
-      floorMesh.position.y = floorY;
-      wave1.position.y = floorY + 0.42;
-      wave2.position.y = floorY - 0.3;
 
       camera.position.copy(baseCamPos);
       camera.lookAt(baseLookAt);
@@ -1085,7 +810,7 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
     ro.observe(wrap);
     resize();
 
-    /* ---- Restrained Mouse Parallax ---- */
+    /* ---- Smooth Mouse Parallax ---- */
     const pointerTarget = { x: 0, y: 0 };
     const pointerSmooth = { x: 0, y: 0 };
 
@@ -1103,48 +828,43 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       document.documentElement.addEventListener("pointerleave", onPointerLeave);
     }
 
-    /* ---- Render Pipeline ---- */
+    /* ---- Render Loop ---- */
     renderer.autoClear = false;
 
     const renderFrame = (t: number) => {
-      skyMat.uniforms.uTime.value = t;
-      floorMat.uniforms.uTime.value = t;
-      waveMat1.uniforms.uTime.value = t;
-      waveMat2.uniforms.uTime.value = t;
-      bodyMat.uniforms.uTime.value = t;
-      reflMat.uniforms.uTime.value = t;
-      nodeMat.uniforms.uTime.value = t;
+      backdropMat.uniforms.uTime.value = t;
+      backdropMat.uniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
 
+      for (let i = 0; i < waveMats.length; i++) {
+        waveMats[i].uniforms.uTime.value = t;
+        waveMats[i].uniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
+      }
+      for (let i = 0; i < veilMats.length; i++) {
+        veilMats[i].uniforms.uTime.value = t;
+      }
       for (let i = 0; i < ribbonMats.length; i++) {
         ribbonMats[i].uniforms.uTime.value = t;
       }
-      for (let i = 0; i < streamMats.length; i++) {
-        streamMats[i].uniforms.uTime.value = t;
-      }
 
-      updateCandles(t);
-
-      // Gentle breathing camera drift + smooth mouse parallax
-      const driftX = reduced ? 0 : Math.sin(t * 0.19) * 0.24;
-      const driftY = reduced ? 0 : Math.cos(t * 0.15) * 0.12;
+      const driftX = reduced ? 0 : Math.sin(t * 0.16) * 0.35;
+      const driftY = reduced ? 0 : Math.cos(t * 0.13) * 0.18;
       camera.position.set(
-        baseCamPos.x + driftX + pointerSmooth.x * 0.55,
-        baseCamPos.y + driftY + pointerSmooth.y * 0.26,
+        baseCamPos.x + driftX + pointerSmooth.x * 0.75,
+        baseCamPos.y + driftY + pointerSmooth.y * 0.36,
         baseCamPos.z,
       );
       camera.lookAt(
-        baseLookAt.x + pointerSmooth.x * 0.22,
-        baseLookAt.y + pointerSmooth.y * 0.1,
+        baseLookAt.x + pointerSmooth.x * 0.32,
+        baseLookAt.y + pointerSmooth.y * 0.15,
         baseLookAt.z,
       );
 
       renderer.clear();
-      renderer.render(skyScene, skyCam);
+      renderer.render(backdropScene, backdropCam);
       renderer.render(scene, camera);
     };
 
-    // Initial synchronous paint so the first frame is immediately rich
-    renderFrame(1.2);
+    renderFrame(2.0);
     ready();
 
     if (reduced) {
@@ -1157,7 +877,7 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
 
     let inView = true;
     let raf = 0;
-    const start = performance.now() - 1200;
+    const start = performance.now() - 2000;
 
     const tick = (now: number) => {
       if (!inView || document.hidden) {
@@ -1210,21 +930,17 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
     <div
       ref={wrapRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#02050c] ${className ?? ""}`}
-      style={{
-        maskImage: "linear-gradient(180deg, #000 0%, #000 84%, transparent 100%)",
-        WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 84%, transparent 100%)",
-      }}
+      className={`pointer-events-none absolute inset-0 overflow-hidden bg-background ${className ?? ""}`}
     >
-      {/* WebGL fallback atmospheric gradient */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_68%_48%,rgba(30,90,220,0.28),transparent_68%),radial-gradient(ellipse_55%_45%_at_84%_28%,rgba(105,65,215,0.18),transparent_64%),linear-gradient(180deg,#02050c_0%,#040a18_58%,#02050c_100%)]" />
+      {/* Seamless CSS atmospheric fallback if WebGL is unavailable */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_70%_44%,rgba(28,104,255,0.28),transparent_68%),radial-gradient(ellipse_68%_55%_at_86%_22%,rgba(104,54,218,0.20),transparent_66%),radial-gradient(ellipse_60%_50%_at_28%_78%,rgba(30,90,210,0.16),transparent_68%),linear-gradient(180deg,#020612_0%,#050d22_56%,#04070e_100%)]" />
 
-      {/* 3D Institutional Financial Visualization Canvas */}
+      {/* Full-width seamless 3D liquidity & market-structure visualization */}
       <canvas ref={canvasRef} className="relative block size-full" />
 
-      {/* Sculpted atmospheric readability scrim: preserves vibrant 3D depth on right while keeping headline razor sharp */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_70%_at_18%_38%,rgba(2,5,12,0.74)_0%,rgba(2,5,12,0.38)_54%,transparent_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,5,12,0.52)_0%,transparent_24%,transparent_66%,rgba(4,7,14,0.88)_100%)]" />
+      {/* Gentle edge-less contrast veil preserving crisp headline readability while letting 3D currents breathe */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_58%_68%_at_16%_38%,rgba(3,6,14,0.68)_0%,rgba(3,6,14,0.32)_52%,transparent_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,5,12,0.44)_0%,transparent_22%,transparent_76%,var(--background)_100%)]" />
     </div>
   );
 }

@@ -27,7 +27,7 @@ export default function HeroDrift({
     <section
       aria-label="Introduction"
       data-drift="none"
-      className={`relative min-h-svh overflow-x-clip ${className ?? ""}`}
+      className={`relative isolate min-h-svh overflow-hidden ${className ?? ""}`}
     >
       <KairosHeroEnvironment />
       <div className="relative z-10 mx-auto flex min-h-svh w-[var(--container)] flex-col pb-8 pt-24 lg:pb-10 lg:pt-[14svh]">
