@@ -84,13 +84,14 @@ const ServicesTiltCards = ({
                 key={item.title}
                 maxTilt={spanLg ? 2.5 : 5}
                 className={cn(
-                  "h-full",
+                  "h-full w-full min-w-0",
                   spanMd && "md:col-span-2",
                   spanLg ? "lg:col-span-3" : "lg:col-span-1",
                 )}
               >
                 <BlurReveal
                   as="article"
+                  blur={false}
                   delay={(index % 3) * 0.08}
                   className={cn(
                     "kit-card kit-card-hover group relative flex h-full flex-col gap-5 overflow-hidden p-[1.375rem] lg:p-8",
