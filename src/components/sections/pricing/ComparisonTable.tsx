@@ -78,7 +78,7 @@ const DEFAULT_GROUPS: ComparisonGroup[] = [
     category: "Billing Overview",
     rows: [
       { feature: "Billing Cycle", standard: "Monthly", elite: "Quarterly", premium: "Quarterly" },
-      { feature: "Total Charge per Cycle", standard: "$199 / mo", elite: "$300 / qtr", premium: "$1,000 / qtr" },
+      { feature: "Total Charge per Cycle", standard: "$80 / mo", elite: "$400 / qtr", premium: "$1,000 / qtr" },
     ],
   },
 ];
@@ -148,11 +148,11 @@ const ComparisonTable = ({
               </th>
               <th scope="col" className="w-[20%] p-5 text-center align-bottom">
                 <p className="text-[length:var(--text-h3)] font-light">Standard</p>
-                <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$199/month</p>
+                <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$80/month</p>
               </th>
               <th scope="col" className="w-[20%] p-5 text-center align-bottom">
                 <p className="text-[length:var(--text-h3)] font-light">Elite</p>
-                <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$300/quarter</p>
+                <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$400/quarter</p>
               </th>
               <th scope="col" className="relative w-[20%] border-x border-white/15 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--accent)_24%,transparent),color-mix(in_srgb,var(--accent-secondary)_14%,transparent))] p-5 text-center align-bottom">
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),rgba(255,255,255,0.8),var(--accent-secondary))]" />
