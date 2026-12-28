@@ -10,63 +10,105 @@ const fill = (count: number, at: (i: number) => [number, number, number]) => {
   return out;
 };
 
-/** Wide organic flowing liquidity currents spanning far past viewport edges (no square/rectangular bounds) */
-const liquidityCurrent: DriftBuild = (n) =>
-  fill(n, () => {
-    const lane = Math.floor(rnd() * 5);
-    const u = gauss() * 6.5;
-    const phase = lane * 1.15;
-    const baseY = (lane - 2) * 0.72;
-    const y = baseY + Math.sin(u * 0.42 + phase) * 0.65 + Math.cos(u * 0.23 - phase) * 0.35 + gauss() * 0.28;
-    const z = Math.cos(u * 0.34 + phase) * 1.8 + gauss() * 0.85 - 1.5;
-    return [u, y, z];
+/** Multi-arm sweeping spiral galaxy with bright galactic core and orbital chart rings */
+const spiralGalaxy: DriftBuild = (n) =>
+  fill(n, (i) => {
+    const pick = rnd();
+    if (pick < 0.16) {
+      // Luminous flattened galactic bulge
+      const r = Math.pow(rnd(), 1.9) * 0.95;
+      const th = rnd() * TAU;
+      const y = gauss() * 0.24 * (1 - r * 0.55);
+      return [Math.cos(th) * r, y, Math.sin(th) * r];
+    }
+    if (pick < 0.28) {
+      // Delicate concentric orbital chart rings
+      const ringR = pick < 0.22 ? 1.85 : 3.25;
+      const r = ringR + gauss() * 0.06;
+      const a = rnd() * TAU;
+      return [Math.cos(a) * r, gauss() * 0.03, Math.sin(a) * r];
+    }
+    if (pick < 0.9) {
+      // 4 logarithmic spiral arms (2 primary bright, 2 secondary dusty)
+      const armCount = i % 2 === 0 ? 2 : 4;
+      const arm = i % armCount;
+      const r = 0.25 + Math.pow(rnd(), 0.85) * 4.15;
+      const twist = r * 1.38;
+      const scatter = 0.14 + r * 0.085;
+      const angle = (arm / armCount) * TAU + twist + gauss() * scatter;
+      const y = gauss() * (0.14 + (1 - Math.min(r / 4.4, 1)) * 0.18);
+      return [Math.cos(angle) * r, y, Math.sin(angle) * r];
+    }
+    // Scattered distant halo stars around the galaxy plane
+    const r = 2.4 + rnd() * 3.8;
+    const th = rnd() * TAU;
+    return [Math.cos(th) * r, gauss() * 1.45, Math.sin(th) * r];
   });
 
-/** Graceful helical market flow ribbon */
-const flowHelix: DriftBuild = (n) =>
+/** Diagonal Milky Way nebula band + deep-space spherical starfield */
+const cosmicMilkyWay: DriftBuild = (n) =>
   fill(n, () => {
-    const y = gauss() * 2.4;
-    const a = y * 1.35;
-    const r = 1.4 + gauss() * 0.14;
-    const side = rnd() < 0.5 ? 0 : Math.PI;
-    return [Math.cos(a + side) * r + gauss() * 0.08, y, Math.sin(a + side) * r + gauss() * 0.08];
+    const pick = rnd();
+    if (pick < 0.58) {
+      // Sweeping diagonal galactic dust band
+      const u = gauss() * 7.8;
+      const bandSpread = 0.95 + Math.abs(Math.sin(u * 0.26)) * 1.05;
+      const y = u * 0.22 + Math.sin(u * 0.31) * 0.55 + gauss() * bandSpread;
+      const z = gauss() * 2.9 - 3.6;
+      return [u, y, z];
+    }
+    // Deep-space star shell
+    const d = 4.2 + Math.pow(rnd(), 0.62) * 10.5;
+    const th = rnd() * TAU;
+    const ph = Math.acos(2 * rnd() - 1);
+    return [
+      d * Math.sin(ph) * Math.cos(th),
+      d * Math.sin(ph) * Math.sin(th) * 0.68,
+      d * Math.cos(ph) - 3.2,
+    ];
   });
 
-/** Soft deep-space ambient nebula & curved starfield (no rigid grid) */
-const ambientDrift: DriftBuild = (n) =>
+/** Tilted planetary ring system with rising celestial price-arc trajectory */
+const orbitalChartRing: DriftBuild = (n) =>
   fill(n, () => {
-    if (rnd() < 0.42) {
-      const d = 4 + Math.pow(rnd(), 0.65) * 10;
+    const pick = rnd();
+    if (pick < 0.28) {
+      // Dense luminous core sphere
+      const r = Math.pow(rnd(), 0.45) * 0.85;
       const th = rnd() * TAU;
       const ph = Math.acos(2 * rnd() - 1);
       return [
-        d * Math.sin(ph) * Math.cos(th),
-        d * Math.sin(ph) * Math.sin(th) * 0.62,
-        d * Math.cos(ph) - 3.5,
+        r * Math.sin(ph) * Math.cos(th),
+        r * Math.cos(ph),
+        r * Math.sin(ph) * Math.sin(th),
       ];
     }
-    const t = gauss() * 7.5;
-    const spread = 1.3 + Math.abs(Math.sin(t * 0.25)) * 1.1;
-    return [t, Math.sin(t * 0.3) * 1.1 + gauss() * spread, gauss() * 2.8 - 4.0];
-  });
-
-/** Seamless twisted horizon ribbon */
-const horizonRibbon: DriftBuild = (n) =>
-  fill(n, () => {
-    const x = gauss() * 3.4;
-    const w = gauss() * 0.9;
-    const th = x * 0.62 + 0.35;
-    const lift = Math.sin(x * 0.9) * 0.65;
-    return [x, lift + Math.cos(th) * w, Math.sin(th) * w + Math.cos(x * 0.7) * 0.45];
+    if (pick < 0.82) {
+      // Wide Saturnian dust rings tilted cleanly
+      const r = 1.45 + Math.pow(rnd(), 0.78) * 2.15;
+      const gap = r > 2.25 && r < 2.4 ? r + 0.18 : r;
+      const a = rnd() * TAU;
+      const x = Math.cos(a) * gap;
+      const z = Math.sin(a) * gap;
+      const y = gauss() * 0.04;
+      // Tilt around X & Z
+      return [x * 0.94 - y * 0.34, y * 0.9 + x * 0.22 + z * 0.32, z * 0.92];
+    }
+    // Ascending market-structure arc sweeping through the ring plane
+    const t = rnd() * 2 - 1;
+    const x = t * 4.4;
+    const y = t * 0.95 + Math.sin(t * 4.6) * 0.48 + gauss() * 0.05;
+    const z = Math.cos(t * 2.4) * 1.1 + gauss() * 0.08;
+    return [x, y, z];
   });
 
 export const KAIROS_DRIFT_SET: DriftSet = {
-  id: "kairos-liquidity",
-  label: "KAIROS seamless liquidity flow",
+  id: "kairos-galaxy-charts",
+  label: "KAIROS spiral galaxy & orbital market charts",
   heroRing: 0,
-  hero: liquidityCurrent,
-  galaxy: flowHelix,
-  stars: ambientDrift,
-  model: horizonRibbon,
-  close: ambientDrift,
+  hero: spiralGalaxy,
+  galaxy: spiralGalaxy,
+  stars: cosmicMilkyWay,
+  model: orbitalChartRing,
+  close: cosmicMilkyWay,
 };

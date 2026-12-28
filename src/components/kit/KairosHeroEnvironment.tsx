@@ -10,8 +10,8 @@ type KairosHeroEnvironmentProps = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*  GLSL Shaders — Seamless Full-Width Liquidity & Market-Structure Field     */
-/*  Strict WebGL1/2 safe math: zero pow() with negative bases, zero squares   */
+/*  GLSL Shaders — Deep-Space Spiral Galaxy & Integrated Financial Charts     */
+/*  Strict WebGL1/2 safe math: zero pow() with negative bases                 */
 /* -------------------------------------------------------------------------- */
 
 const BACKDROP_VERT = /* glsl */ `
@@ -51,208 +51,140 @@ float fbm(vec2 p) {
   mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
   for (int i = 0; i < 4; i++) {
     value += amp * vnoise(p);
-    p = rot * p * 2.03 + vec2(1.7, 9.2);
+    p = rot * p * 2.05 + vec2(1.7, 9.2);
     amp *= 0.5;
   }
   return value;
 }
 
+float starLayer(vec2 uv, float scale, float density, float t) {
+  vec2 gv = fract(uv * scale) - 0.5;
+  vec2 id = floor(uv * scale);
+  float n = hash21(id);
+  if (n < density) return 0.0;
+  vec2 offset = (vec2(fract(n * 17.3), fract(n * 31.7)) - 0.5) * 0.62;
+  float d = length(gv - offset);
+  float twinkle = 0.62 + 0.38 * sin(t * (1.2 + fract(n * 9.1) * 2.8) + n * 42.0);
+  float size = 0.012 + fract(n * 53.1) * 0.024;
+  float core = smoothstep(size, 0.0, d);
+  float halo = exp(-d * 18.0) * 0.25 * step(0.955, n);
+  return (core + halo) * twinkle;
+}
+
 void main() {
   vec2 uv = vUv;
-  float t = uTime * 0.085;
-  float px = (uv.x - 0.5) * max(uAspect, 0.8);
-  vec2 p = vec2(px, uv.y - 0.5) + uPointer * 0.03;
+  float t = uTime * 0.055;
+  float asp = max(uAspect, 0.78);
+  vec2 p = vec2((uv.x - 0.5) * asp, uv.y - 0.5) + uPointer * 0.022;
 
-  // Domain-warped fluid liquidity currents filling the entire viewport seamlessly
+  // Domain-warped cosmic nebula dust filling deep space seamlessly
   vec2 q = vec2(
-    fbm(p * 1.45 + vec2(t * 0.9, -t * 0.45)),
-    fbm(p * 1.45 + vec2(5.2 - t * 0.55, 1.3 + t * 0.35))
+    fbm(p * 1.5 + vec2(t * 0.6, -t * 0.3)),
+    fbm(p * 1.5 + vec2(4.8 - t * 0.4, 2.1 + t * 0.28))
   );
-  float flow = fbm(p * 1.75 + q * 1.85 + vec2(t * 0.45, -t * 0.25));
-  float filament = fbm(p * 3.1 - q * 1.35 + vec2(-t * 0.6, t * 0.3));
-  float caustic = smoothstep(0.46, 0.84, flow) * 0.62 + smoothstep(0.56, 0.90, filament) * 0.38;
+  float nebulaA = fbm(p * 1.85 + q * 1.6 + vec2(t * 0.25, -t * 0.16));
+  float nebulaB = fbm(p * 3.2 - q * 1.2 + vec2(-t * 0.35, t * 0.18));
+  float dust = smoothstep(0.38, 0.86, nebulaA) * 0.68 + smoothstep(0.46, 0.90, nebulaB) * 0.32;
 
-  // Institutional palette: deep midnight navy, electric blue, ice blue, restrained violet
-  vec3 siteBg = vec3(0.0157, 0.0275, 0.0549);       // #04070e exact site background
-  vec3 midnight = vec3(0.008, 0.018, 0.048);
-  vec3 navyDeep = vec3(0.016, 0.042, 0.115);
-  vec3 electric = vec3(0.11, 0.41, 0.98);
-  vec3 iceBlue = vec3(0.54, 0.82, 1.0);
-  vec3 violet = vec3(0.36, 0.19, 0.78);
+  // Diagonal Milky Way galactic band sweeping from lower-left through upper-right
+  vec2 bandP = p - vec2(0.08 * asp, 0.04);
+  float ang = -0.34;
+  float cA = cos(ang), sA = sin(ang);
+  vec2 rotP = vec2(bandP.x * cA - bandP.y * sA, bandP.x * sA + bandP.y * cA);
+  float bandMask = exp(-rotP.y * rotP.y * 5.2);
+  float darkRift = smoothstep(0.42, 0.76, fbm(rotP * vec2(2.1, 4.4) + vec2(t * 0.2, 1.3)));
 
-  // Seamless atmospheric vertical base gradient
-  float hy = (uv.y - 0.36) * 2.6;
-  float horizonBand = exp(-hy * hy);
-  vec3 col = mix(midnight, navyDeep, smoothstep(0.0, 0.65, uv.y) * 0.78 + horizonBand * 0.55);
+  // Exact site background base blended with cosmic indigo / violet / sapphire
+  vec3 siteBg = vec3(0.0157, 0.0275, 0.0549); // #04070e
+  vec3 deepVoid = vec3(0.008, 0.012, 0.036);
+  vec3 indigoNeb = vec3(0.11, 0.14, 0.44);
+  vec3 electricBlue = vec3(0.15, 0.48, 0.98);
+  vec3 violetNeb = vec3(0.43, 0.18, 0.84);
+  vec3 magentaWisp = vec3(0.62, 0.28, 0.92);
+  vec3 starIce = vec3(0.76, 0.90, 1.0);
 
-  // Flowing electric-blue & ice-blue liquidity luminescence across the full width
-  vec2 blueCenter = vec2(0.70 + sin(uTime * 0.14) * 0.035, 0.44 + cos(uTime * 0.11) * 0.02);
-  vec2 dBlue = (uv - blueCenter) * vec2(max(uAspect * 0.52, 0.75), 1.32);
-  float blueBloom = exp(-dot(dBlue, dBlue) * 1.85);
+  vec3 col = mix(deepVoid, indigoNeb * 0.48, smoothstep(0.0, 0.9, bandMask) * 0.72 + dust * 0.28);
 
-  // Secondary sweep extending gracefully toward the far left horizon for true full-width continuity
-  vec2 midCenter = vec2(0.34 - sin(uTime * 0.12) * 0.03, 0.28);
-  vec2 dMid = (uv - midCenter) * vec2(max(uAspect * 0.46, 0.72), 1.65);
-  float midBloom = exp(-dot(dMid, dMid) * 2.4);
+  // Primary luminous galactic core glow centered behind the rising spiral & chart
+  vec2 corePos = vec2(0.65 + sin(uTime * 0.08) * 0.018, 0.48 + cos(uTime * 0.07) * 0.015);
+  vec2 dCore = (uv - corePos) * vec2(asp * 0.78, 1.38);
+  float coreGlow = exp(-dot(dCore, dCore) * 3.8);
+  float coreOuter = exp(-dot(dCore, dCore) * 1.35);
 
-  // Restrained violet upper atmospheric depth
-  vec2 vCenter = vec2(0.84, 0.74 + sin(uTime * 0.1) * 0.025);
-  vec2 dViolet = (uv - vCenter) * vec2(max(uAspect * 0.45, 0.72), 1.25);
-  float violetBloom = exp(-dot(dViolet, dViolet) * 2.1);
+  // Secondary violet nebula pocket upper-right & lower-left balance
+  vec2 vRight = (uv - vec2(0.79, 0.68)) * vec2(asp * 0.56, 1.18);
+  float violetGlowR = exp(-dot(vRight, vRight) * 2.1);
+  vec2 vLeft = (uv - vec2(0.22, 0.22)) * vec2(asp * 0.58, 1.35);
+  float violetGlowL = exp(-dot(vLeft, vLeft) * 2.4);
 
-  vec2 vLeft = vec2(0.14, 0.16);
-  vec2 dVioletL = (uv - vLeft) * vec2(0.82, 1.5);
-  float violetLow = exp(-dot(dVioletL, dVioletL) * 2.8);
+  col += violetNeb * (bandMask * (0.16 + dust * 0.28) + violetGlowR * 0.24 + violetGlowL * 0.13);
+  col += electricBlue * (coreOuter * 0.28 + bandMask * dust * 0.24);
+  col += magentaWisp * smoothstep(0.48, 0.92, nebulaB) * (coreOuter * 0.18 + violetGlowR * 0.16);
+  col += starIce * coreGlow * 0.34;
+  col *= 1.0 - darkRift * bandMask * 0.26;
 
-  col += electric * (blueBloom * 0.30 + midBloom * 0.12);
-  col += violet * (violetBloom * 0.20 + violetLow * 0.10);
-  col += mix(electric, iceBlue, 0.45) * caustic * (0.10 + blueBloom * 0.18 + horizonBand * 0.10);
-  col += violet * smoothstep(0.42, 0.85, q.x) * (0.06 + violetBloom * 0.14);
+  // Crisp multi-layer deep-space stars
+  vec2 starUv = p * 0.85;
+  float stars1 = starLayer(starUv, 24.0, 0.86, uTime);
+  float stars2 = starLayer(starUv + vec2(3.7, 1.9), 44.0, 0.90, uTime * 1.15);
+  float stars3 = starLayer(starUv + vec2(7.1, 4.3), 72.0, 0.93, uTime * 0.85);
+  col += mix(starIce, vec3(0.86, 0.78, 1.0), 0.35) * stars1 * 0.95;
+  col += starIce * stars2 * 0.72;
+  col += vec3(0.75, 0.84, 1.0) * stars3 * 0.55;
 
-  // Soft diagonal caustic light sheen sweeping gently from upper-right across center
-  float diagCoord = (uv.x * 0.78 - uv.y * 0.55) + sin(uTime * 0.16) * 0.04;
-  float beam1 = exp(-(diagCoord - 0.30) * (diagCoord - 0.30) * 18.0);
-  float beam2 = exp(-(diagCoord - 0.08) * (diagCoord - 0.08) * 11.0);
-  col += mix(iceBlue, electric, 0.55) * beam1 * smoothstep(0.1, 0.9, uv.y) * 0.10;
-  col += violet * beam2 * smoothstep(0.05, 0.85, uv.x) * 0.07;
+  // Faint diagonal institutional chart coordinate crosshair haze over the cosmos
+  float gx = abs(fract(uv.x * (asp * 5.0)) - 0.5);
+  float gy = abs(fract(uv.y * 5.0) - 0.5);
+  float gridLine = (smoothstep(0.494, 0.5, gx) + smoothstep(0.494, 0.5, gy));
+  col += mix(electricBlue, starIce, 0.45) * gridLine * 0.035 * (0.35 + coreOuter * 0.65);
 
-  // Crisp subtle ice-blue atmospheric core along the rising horizon
-  vec2 icePos = vec2(0.60, 0.38);
-  vec2 dIce = (uv - icePos) * vec2(max(uAspect * 0.62, 0.85), 2.35);
-  col += iceBlue * exp(-dot(dIce, dIce) * 3.1) * 0.12;
+  // Soft calm contrast zone behind left headline typography
+  vec2 textZone = (uv - vec2(0.18, 0.62)) * vec2(0.92, 1.12);
+  float calm = 1.0 - 0.54 * exp(-dot(textZone, textZone) * 2.25);
+  col *= mix(0.62, 1.0, calm);
 
-  // Calm dark contrast region behind the headline on left/upper-left (soft radial, zero box edge)
-  vec2 textZone = (uv - vec2(0.18, 0.62)) * vec2(0.95, 1.15);
-  float calm = 1.0 - 0.56 * exp(-dot(textZone, textZone) * 2.2);
-  col *= mix(0.64, 1.0, calm);
+  // Gentle top vignette for navbar clarity
+  col *= 1.0 - smoothstep(0.70, 1.02, uv.y) * 0.24;
 
-  // Gentle vignette at top edge for navbar clarity
-  col *= 1.0 - smoothstep(0.68, 1.02, uv.y) * 0.24;
-
-  // Seamless dissolve directly into exact site --background (#04070e) at the bottom edge
-  float bottomBlend = smoothstep(0.0, 0.22, uv.y);
+  // Seamless dissolve into exact site --background (#04070e)
+  float bottomBlend = smoothstep(0.0, 0.24, uv.y);
   col = mix(siteBg, col, bottomBlend);
 
   gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-const WAVE_SURFACE_VERT = /* glsl */ `
+const GALAXY_VERT = /* glsl */ `
+attribute float aSize;
+attribute float aPhase;
+attribute vec3 aColor;
 uniform float uTime;
-uniform float uLayer;
-uniform vec2 uPointer;
-varying vec3 vWorldPos;
-varying vec2 vUv;
-varying float vElev;
-varying float vSlope;
-varying float vRidge;
-
-float liquidityField(vec2 p, float t, float layer) {
-  float ph = layer * 1.93;
-  float driftX = p.x * 0.17 + t * 0.24;
-  float driftY = p.y * 0.21 - t * 0.16;
-
-  // Broad sweeping institutional swells spanning infinitely across X
-  float w1 = sin(driftX + p.y * 0.08 + ph) * 1.15;
-  float w2 = cos(driftY - p.x * 0.09 - ph * 0.7) * 0.72;
-  float w3 = sin((p.x * 0.29 - p.y * 0.24) + t * 0.34 + ph * 1.3) * 0.42;
-  float w4 = cos((p.x * 0.48 + p.y * 0.33) - t * 0.28 + ph * 0.5) * 0.22;
-
-  // Sweeping structural rise sweeping upward from left-foreground toward mid-right distance
-  float rise = smoothstep(-22.0, 18.0, p.x) * 1.65;
-  float crestDx = (p.x - 4.2) * 0.095;
-  float crestDy = (p.y + 0.8) * 0.16;
-  float crest = exp(-crestDx * crestDx - crestDy * crestDy) * 1.55;
-
-  // Gentle counter-swell on the left for seamless full-width balance without distracting headline
-  float leftDx = (p.x + 12.0) * 0.085;
-  float leftDy = (p.y - 1.5) * 0.14;
-  float leftSwell = exp(-leftDx * leftDx - leftDy * leftDy) * 0.45;
-
-  float calmLeft = 0.52 + 0.48 * smoothstep(-16.0, 2.5, p.x);
-  float layerScale = mix(1.0, 0.72, clamp(layer * 0.5, 0.0, 1.0));
-  return ((w1 + w2 + w3 + w4) * calmLeft + rise * 0.55 + crest + leftSwell) * layerScale;
-}
+uniform float uPR;
+varying vec3 vColor;
+varying float vAlpha;
 
 void main() {
-  vUv = uv;
-  vec3 pos = position;
-  float eps = 0.35;
-  float h = liquidityField(pos.xy, uTime, uLayer);
-  float hx = liquidityField(pos.xy + vec2(eps, 0.0), uTime, uLayer);
-  float hy = liquidityField(pos.xy + vec2(0.0, eps), uTime, uLayer);
-
-  // Subtle parallax breathing tilt
-  pos.z += h + uPointer.y * 0.25 * (1.0 - vUv.y);
-  vElev = h;
-  vec2 grad = vec2(hx - h, hy - h) / eps;
-  vSlope = length(grad);
-  vRidge = clamp(smoothstep(-0.6, 2.2, h), 0.0, 1.0);
-
-  vec4 wp = modelMatrix * vec4(pos, 1.0);
-  vWorldPos = wp.xyz;
-  gl_Position = projectionMatrix * viewMatrix * wp;
+  vColor = aColor;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float dist = max(-mv.z, 2.0);
+  float twinkle = 0.68 + 0.32 * sin(uTime * 1.85 + aPhase);
+  gl_PointSize = clamp(aSize * uPR * (17.0 / dist) * twinkle, 1.2, 18.0);
+  vAlpha = (0.58 + 0.42 * twinkle) * smoothstep(2.0, 5.5, dist);
 }
 `;
 
-const WAVE_SURFACE_FRAG = /* glsl */ `
-uniform float uTime;
-uniform float uLayer;
-uniform float uOpacity;
-varying vec3 vWorldPos;
-varying vec2 vUv;
-varying float vElev;
-varying float vSlope;
-varying float vRidge;
-
+const GALAXY_FRAG = /* glsl */ `
+varying vec3 vColor;
+varying float vAlpha;
 void main() {
-  // Smooth organic bathymetric iso-contour lines (zero square grid lines!)
-  float slopeWidth = clamp(vSlope * 0.045, 0.012, 0.055);
-  float elevCoord = vElev * 2.55 - uTime * 0.08 * (uLayer + 1.0);
-  float isoDist = abs(fract(elevCoord) - 0.5);
-  float contour = smoothstep(0.47 - slopeWidth, 0.496, isoDist);
-
-  // Delicate secondary harmonic flow contours drifting smoothly across the entire width
-  float streamCoord = (vUv.y * 30.0 + sin(vWorldPos.x * 0.14 + uTime * 0.22) * 0.85) + uTime * 0.16;
-  float streamDist = abs(fract(streamCoord) - 0.5);
-  float streamLine = smoothstep(0.455, 0.495, streamDist);
-
-  // Sweeping liquidity impulse wave gliding from left to right across crests
-  float sweepPhase = sin(vWorldPos.x * 0.16 - uTime * 0.62 + vElev * 1.1) * 0.5 + 0.5;
-  float s2 = sweepPhase * sweepPhase;
-  float sweep = s2 * s2 * s2;
-
-  vec3 deepNavy = vec3(0.018, 0.044, 0.125);
-  vec3 electric = vec3(0.14, 0.47, 1.0);
-  vec3 iceBlue = vec3(0.64, 0.88, 1.0);
-  vec3 violet = vec3(0.44, 0.25, 0.88);
-
-  // Smooth surface body tint + Fresnel rim sheen
-  vec3 viewDir = normalize(cameraPosition - vWorldPos);
-  float ndotv = clamp(abs(dot(viewDir, normalize(vec3(0.0, 1.0, 0.18)))), 0.0, 1.0);
-  float fBase = 1.0 - ndotv;
-  float fresnel = fBase * fBase * sqrt(max(fBase, 0.0));
-
-  vec3 body = mix(deepNavy, violet, (1.0 - vRidge) * 0.30);
-  body = mix(body, electric, vRidge * 0.34);
-
-  vec3 col = body * 0.55;
-  col += mix(electric, iceBlue, vRidge) * contour * (0.48 + 0.58 * vRidge);
-  col += mix(violet, electric, 0.38 + 0.45 * vRidge) * streamLine * (0.20 + 0.24 * vRidge);
-  col += iceBlue * sweep * (0.24 + 0.32 * vRidge + 0.22 * vSlope);
-  col += mix(electric, iceBlue, 0.6) * fresnel * 0.28;
-
-  // Seamless fade ONLY on front/back depth edge — NEVER clipped horizontally inside the viewport
-  float edgeY = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.76, 1.0, vUv.y));
-  float distFade = exp(-max(0.0, -vWorldPos.z - 6.0) * 0.048);
-
-  // Gentle calm directly under left-upper headline while keeping flowing structure alive full width
-  float leftCalm = smoothstep(-14.0, 2.5, vWorldPos.x) * 0.52 + 0.48;
-
-  float energy = clamp(contour * 0.78 + streamLine * 0.34 + sweep * 0.45 + vRidge * 0.20 + fresnel * 0.26, 0.0, 1.0);
-  float alpha = energy * edgeY * distFade * leftCalm * uOpacity;
-
-  gl_FragColor = vec4(col, alpha);
+  float d = length(gl_PointCoord - 0.5);
+  if (d > 0.5) discard;
+  float core = smoothstep(0.5, 0.0, d);
+  float glow = core * core;
+  float hot = exp(-d * d * 24.0);
+  vec3 col = mix(vColor, vec3(1.0), hot * 0.52);
+  gl_FragColor = vec4(col * (glow + hot * 0.65), (glow * 0.85 + hot * 0.45) * vAlpha);
 }
 `;
 
@@ -266,10 +198,10 @@ varying float vDepthFade;
 void main() {
   vUv = uv;
   vec3 pos = position;
-  float wave = sin(pos.x * 0.19 + uTime * 0.36 + uShift) * uAmp
-             + cos(pos.x * 0.11 - uTime * 0.24 + uShift * 1.4) * (uAmp * 0.55);
+  float wave = sin(pos.x * 0.19 + uTime * 0.34 + uShift) * uAmp
+             + cos(pos.x * 0.11 - uTime * 0.22 + uShift * 1.4) * (uAmp * 0.5);
   pos.y += wave;
-  pos.z += cos(pos.x * 0.14 + uTime * 0.22 + uShift) * (uAmp * 0.45);
+  pos.z += cos(pos.x * 0.14 + uTime * 0.2 + uShift) * (uAmp * 0.38);
   vec4 wp = modelMatrix * vec4(pos, 1.0);
   vDepthFade = exp(-max(0.0, -wp.z - 5.0) * 0.042);
   gl_Position = projectionMatrix * viewMatrix * wp;
@@ -288,12 +220,10 @@ varying vec2 vUv;
 varying float vDepthFade;
 
 void main() {
-  // Smooth Gaussian profile across the ribbon width for silky glowing light filaments (zero flat edges)
   float across = (vUv.y - 0.5) * 2.0;
   float soft = exp(-across * across * mix(3.2, 7.5, uGlowMode));
   float core = exp(-across * across * 26.0);
 
-  // Continuous travelling order-flow light pulses
   float head1 = fract(uTime * uSpeed + uOffset);
   float d1 = fract(head1 - vUv.x + 1.0);
   float pulse1 = exp(-d1 * 11.0) * smoothstep(0.0, 0.025, d1);
@@ -302,11 +232,10 @@ void main() {
   float d2 = fract(head2 - vUv.x + 1.0);
   float pulse2 = exp(-d2 * 16.0) * smoothstep(0.0, 0.025, d2) * 0.58;
 
-  // Seamless end taper far outside viewport
   float endFade = smoothstep(0.0, 0.10, vUv.x) * (1.0 - smoothstep(0.90, 1.0, vUv.x));
 
   vec3 baseCol = mix(uColorA, uColorB, smoothstep(0.05, 0.92, vUv.x));
-  vec3 iceHighlight = vec3(0.82, 0.95, 1.0);
+  vec3 iceHighlight = vec3(0.86, 0.96, 1.0);
   vec3 col = baseCol * (soft * 0.85 + core * 0.65);
   col += iceHighlight * (pulse1 * (soft * 0.95 + core * 1.15) + pulse2 * (soft * 0.65 + core * 0.8));
 
@@ -315,42 +244,8 @@ void main() {
 }
 `;
 
-const VEIL_VERT = /* glsl */ `
-uniform float uTime;
-uniform float uShift;
-varying vec2 vUv;
-
-void main() {
-  vUv = uv;
-  vec3 pos = position;
-  pos.y += sin(pos.x * 0.14 + uTime * 0.25 + uShift) * 0.65;
-  pos.z += cos(pos.x * 0.10 - uTime * 0.18 + uShift) * 0.45;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-}
-`;
-
-const VEIL_FRAG = /* glsl */ `
-uniform float uTime;
-uniform float uShift;
-uniform float uOpacity;
-uniform vec3 uColorA;
-uniform vec3 uColorB;
-varying vec2 vUv;
-
-void main() {
-  // Pure Gaussian translucent aurora veil — zero hard geometric edges
-  float y = (vUv.y - 0.5) * 2.0;
-  float band = exp(-y * y * 4.5);
-  float shimmer = 0.72 + 0.28 * sin(vUv.x * 8.0 - uTime * 0.52 + uShift);
-  float endFade = smoothstep(0.0, 0.16, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));
-  vec3 col = mix(uColorA, uColorB, vUv.x * 0.85 + 0.15 * sin(uTime * 0.2 + uShift));
-  float alpha = band * shimmer * endFade * uOpacity;
-  gl_FragColor = vec4(col, alpha);
-}
-`;
-
 /* -------------------------------------------------------------------------- */
-/*  Geometry Builders (Wide Edge-to-Edge Ribbons & Veils — Zero Boxes)        */
+/*  Geometry Builders                                                         */
 /* -------------------------------------------------------------------------- */
 
 function buildCurvedRibbon(
@@ -380,7 +275,6 @@ function buildCurvedRibbon(
     }
     side.normalize();
 
-    // Gentle organic width taper near outer extremities
     const profile = 0.65 + 0.35 * Math.sin(t * Math.PI);
     const half = width * 0.5 * profile;
 
@@ -410,6 +304,142 @@ function buildCurvedRibbon(
   geo.setIndex(indices);
   return geo;
 }
+
+function gauss() {
+  return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+}
+
+function buildSpiralGalaxyGeometry(count: number): THREE.BufferGeometry {
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  const phases = new Float32Array(count);
+
+  const coreCol = new THREE.Color(0xeef6ff);
+  const iceCol = new THREE.Color(0x88ccff);
+  const blueCol = new THREE.Color(0x3b82f6);
+  const violetCol = new THREE.Color(0x9b5cf6);
+  const magentaCol = new THREE.Color(0xc084fc);
+  const tempCol = new THREE.Color();
+
+  const arms = 4;
+  const maxR = 10.5;
+
+  for (let i = 0; i < count; i++) {
+    const pick = Math.random();
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    let normR = 0;
+
+    if (pick < 0.17) {
+      // Dense glowing galactic bulge core
+      const r = Math.pow(Math.random(), 2.2) * 2.2;
+      const th = Math.random() * Math.PI * 2;
+      x = Math.cos(th) * r;
+      z = Math.sin(th) * r;
+      y = gauss() * 0.42 * (1 - r / 3.2);
+      normR = r / maxR;
+      sizes[i] = 1.6 + Math.random() * 2.8;
+    } else if (pick < 0.88) {
+      // Sweeping 4-arm logarithmic spiral
+      const arm = i % arms;
+      const r = 0.55 + Math.pow(Math.random(), 0.88) * (maxR - 0.55);
+      const twist = r * 0.62;
+      const scatter = 0.18 + (r / maxR) * 0.52;
+      const angle = (arm / arms) * Math.PI * 2 + twist + gauss() * scatter;
+      x = Math.cos(angle) * r;
+      z = Math.sin(angle) * r;
+      y = gauss() * (0.28 + (1 - r / maxR) * 0.25);
+      normR = r / maxR;
+      sizes[i] = Math.random() > 0.94 ? 2.4 + Math.random() * 2.2 : 0.85 + Math.random() * 1.9;
+    } else {
+      // Wide cosmic halo dust
+      const r = 3.0 + Math.random() * 9.5;
+      const th = Math.random() * Math.PI * 2;
+      x = Math.cos(th) * r;
+      z = Math.sin(th) * r;
+      y = gauss() * 2.3;
+      normR = Math.min(1, r / maxR);
+      sizes[i] = 0.65 + Math.random() * 1.4;
+    }
+
+    positions[i * 3] = x;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] = z;
+
+    if (normR < 0.18) {
+      tempCol.copy(coreCol).lerp(iceCol, normR / 0.18);
+    } else if (normR < 0.48) {
+      tempCol.copy(iceCol).lerp(blueCol, (normR - 0.18) / 0.3);
+    } else if (normR < 0.78) {
+      tempCol.copy(blueCol).lerp(violetCol, (normR - 0.48) / 0.3);
+    } else {
+      tempCol.copy(violetCol).lerp(magentaCol, (normR - 0.78) / 0.22);
+    }
+    colors[i * 3] = tempCol.r;
+    colors[i * 3 + 1] = tempCol.g;
+    colors[i * 3 + 2] = tempCol.b;
+    phases[i] = Math.random() * Math.PI * 2;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+  return geo;
+}
+
+function buildDeepStarShell(count: number): THREE.BufferGeometry {
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  const phases = new Float32Array(count);
+
+  const white = new THREE.Color(0xf8fafc);
+  const cyan = new THREE.Color(0xbae6fd);
+  const purple = new THREE.Color(0xd8b4fe);
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 52;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 28;
+    positions[i * 3 + 2] = -4 - Math.random() * 26;
+
+    const r = Math.random();
+    if (r < 0.52) tmp.copy(white);
+    else if (r < 0.8) tmp.copy(cyan);
+    else tmp.copy(purple);
+
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+    sizes[i] = Math.random() > 0.93 ? 2.2 + Math.random() * 1.6 : 0.75 + Math.random() * 1.25;
+    phases[i] = Math.random() * Math.PI * 2;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+  return geo;
+}
+
+type CandleNode = {
+  body: THREE.Mesh;
+  wick: THREE.Mesh;
+  vol: THREE.Mesh;
+  x: number;
+  baseOpen: number;
+  baseClose: number;
+  bullish: boolean;
+  phase: number;
+  wickUp: number;
+  wickDown: number;
+  volH: number;
+};
 
 /* -------------------------------------------------------------------------- */
 /*  Component                                                                 */
@@ -450,7 +480,7 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       return item;
     };
 
-    /* ---- 1. Full-Bleed Volumetric Backdrop Pass ---- */
+    /* ---- 1. Full-Bleed Deep-Space Galactic Nebula Backdrop Pass ---- */
     const backdropScene = new THREE.Scene();
     const backdropCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const backdropGeo = track(new THREE.PlaneGeometry(2, 2));
@@ -471,115 +501,235 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
 
     /* ---- 2. Main 3D Perspective Scene ---- */
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x04070e, 0.032);
+    scene.fog = new THREE.FogExp2(0x04070e, 0.028);
 
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
-    const baseCamPos = new THREE.Vector3(0.0, 3.0, 13.5);
-    const baseLookAt = new THREE.Vector3(1.2, 0.25, -4.0);
+    const baseCamPos = new THREE.Vector3(0.0, 2.2, 14.0);
+    const baseLookAt = new THREE.Vector3(1.4, 0.25, -4.0);
 
     const world = new THREE.Group();
     scene.add(world);
 
-    /* ---- 3. Seamless Edge-to-Edge 3D Liquidity Topography Layers ---- */
-    const segX = small ? 96 : 156;
-    const segY = small ? 48 : 80;
-    const waveMats: THREE.ShaderMaterial[] = [];
+    /* ---- 3. 3D Deep-Space Ambient Star Shell ---- */
+    const starShellGeo = track(buildDeepStarShell(small ? 480 : 960));
+    const starShellMat = track(
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPR: { value: dpr },
+        },
+        vertexShader: GALAXY_VERT,
+        fragmentShader: GALAXY_FRAG,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const starShell = new THREE.Points(starShellGeo, starShellMat);
+    world.add(starShell);
 
-    const waveLayerConfigs = [
-      { width: 68, height: 24, y: -2.25, z: -4.2, rotX: -Math.PI / 2 + 0.09, layer: 0.0, opacity: 0.88 },
-      { width: 72, height: 26, y: -3.15, z: -7.6, rotX: -Math.PI / 2 + 0.13, layer: 1.0, opacity: 0.52 },
-      { width: 76, height: 26, y: -1.4, z: -12.0, rotX: -Math.PI / 2 + 0.22, layer: 2.0, opacity: 0.34 },
+    /* ---- 4. Grand Tilted Spiral Galaxy Core & Orbital Chart Rings ---- */
+    const galaxyGroup = new THREE.Group();
+    galaxyGroup.position.set(3.2, 0.45, -4.8);
+    galaxyGroup.rotation.set(0.42, -0.15, -0.26);
+    world.add(galaxyGroup);
+
+    const galaxyGeo = track(buildSpiralGalaxyGeometry(small ? 1800 : 3600));
+    const galaxyMat = track(
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPR: { value: dpr },
+        },
+        vertexShader: GALAXY_VERT,
+        fragmentShader: GALAXY_FRAG,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const galaxyPoints = new THREE.Points(galaxyGeo, galaxyMat);
+    galaxyGroup.add(galaxyPoints);
+
+    // Subtle concentric celestial orbital rings around the galaxy core (chart harmonics)
+    const ringDefs = [
+      { r: 2.8, tube: 0.018, color: 0x93c5fd, opacity: 0.34 },
+      { r: 4.9, tube: 0.016, color: 0xa855f7, opacity: 0.28 },
+      { r: 7.4, tube: 0.014, color: 0x60a5fa, opacity: 0.22 },
+      { r: 9.8, tube: 0.012, color: 0xc084fc, opacity: 0.16 },
     ];
-
-    for (const cfg of waveLayerConfigs) {
-      const geo = track(
-        new THREE.PlaneGeometry(
-          cfg.width,
-          cfg.height,
-          Math.round(segX * (cfg.layer === 0 ? 1 : 0.72)),
-          Math.round(segY * (cfg.layer === 0 ? 1 : 0.72)),
-        ),
-      );
-      const mat = track(
-        new THREE.ShaderMaterial({
-          uniforms: {
-            uTime: { value: 0 },
-            uLayer: { value: cfg.layer },
-            uOpacity: { value: cfg.opacity },
-            uPointer: { value: new THREE.Vector2(0, 0) },
-          },
-          vertexShader: WAVE_SURFACE_VERT,
-          fragmentShader: WAVE_SURFACE_FRAG,
+    for (const rd of ringDefs) {
+      const rGeo = track(new THREE.TorusGeometry(rd.r, rd.tube, 8, 140));
+      const rMat = track(
+        new THREE.MeshBasicMaterial({
+          color: rd.color,
           transparent: true,
-          depthWrite: false,
-          side: THREE.DoubleSide,
+          opacity: rd.opacity,
           blending: THREE.AdditiveBlending,
+          depthWrite: false,
         }),
       );
-      waveMats.push(mat);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.rotation.x = cfg.rotX;
-      mesh.position.set(0, cfg.y, cfg.z);
-      world.add(mesh);
+      const ring = new THREE.Mesh(rGeo, rMat);
+      ring.rotation.x = Math.PI / 2;
+      galaxyGroup.add(ring);
     }
 
-    /* ---- 4. Soft Translucent Volumetric Aurora Veils (No Hard Edges) ---- */
-    const veilMats: THREE.ShaderMaterial[] = [];
-    const veilConfigs = [
-      {
-        pts: [
-          new THREE.Vector3(-26, -2.2, -7.2),
-          new THREE.Vector3(-9, -0.7, -4.6),
-          new THREE.Vector3(3, 1.35, -3.4),
-          new THREE.Vector3(14, 2.55, -5.2),
-          new THREE.Vector3(28, 3.3, -8.5),
-        ],
-        width: 3.4,
-        shift: 0.0,
+    /* ---- 5. Integrated 3D Glowing Candlestick Chart Formation ---- */
+    const chartGroup = new THREE.Group();
+    chartGroup.position.set(0.4, -0.35, -1.6);
+    world.add(chartGroup);
+
+    const candleCount = small ? 28 : 42;
+    const unitPlaneGeo = track(new THREE.PlaneGeometry(1, 1));
+    const bullBodyMat = track(
+      new THREE.MeshBasicMaterial({
+        color: 0xc084fc,
+        transparent: true,
+        opacity: 0.62,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
+    const bearBodyMat = track(
+      new THREE.MeshBasicMaterial({
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.56,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
+    const bullWickMat = track(
+      new THREE.MeshBasicMaterial({
+        color: 0xe9d5ff,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
+    const bearWickMat = track(
+      new THREE.MeshBasicMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.64,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
+    const volMat = track(
+      new THREE.MeshBasicMaterial({
+        color: 0x60a5fa,
+        transparent: true,
         opacity: 0.22,
-        a: 0x1655f2,
-        b: 0x7ac7ff,
-      },
-      {
-        pts: [
-          new THREE.Vector3(-28, -2.8, -9.8),
-          new THREE.Vector3(-10, -1.6, -7.0),
-          new THREE.Vector3(4, 0.35, -5.8),
-          new THREE.Vector3(16, 1.45, -7.8),
-          new THREE.Vector3(30, 2.1, -11.0),
-        ],
-        width: 4.2,
-        shift: 2.1,
-        opacity: 0.16,
-        a: 0x5c34c9,
-        b: 0x2b7aff,
-      },
-    ];
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    );
 
-    for (const vc of veilConfigs) {
-      const vGeo = track(buildCurvedRibbon(vc.pts, vc.width, small ? 80 : 128, 1.1));
-      const vMat = track(
-        new THREE.ShaderMaterial({
-          uniforms: {
-            uTime: { value: 0 },
-            uShift: { value: vc.shift },
-            uOpacity: { value: vc.opacity },
-            uColorA: { value: new THREE.Color(vc.a) },
-            uColorB: { value: new THREE.Color(vc.b) },
-          },
-          vertexShader: VEIL_VERT,
-          fragmentShader: VEIL_FRAG,
-          transparent: true,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-          blending: THREE.AdditiveBlending,
-        }),
-      );
-      veilMats.push(vMat);
-      world.add(new THREE.Mesh(vGeo, vMat));
+    const candles: CandleNode[] = [];
+    const trendPoints: THREE.Vector3[] = [];
+    let runningPrice = -2.1;
+
+    for (let i = 0; i < candleCount; i++) {
+      const u = i / Math.max(1, candleCount - 1);
+      const x = THREE.MathUtils.lerp(-11.2, 12.8, u);
+      const waveBias = Math.sin(u * Math.PI * 3.4 - 0.5) * 0.42 + Math.cos(u * Math.PI * 1.9) * 0.2;
+      const stepDelta = (u > 0.14 ? 0.13 : 0.06) + waveBias * 0.48 + Math.sin(i * 2.13) * 0.24;
+      const open = runningPrice;
+      const close = open + stepDelta;
+      runningPrice = close * 0.96 + (-1.9 + u * 4.4) * 0.04;
+
+      const bullish = close >= open;
+      const bodyCenter = (open + close) * 0.5;
+      const bodyH = Math.max(0.14, Math.abs(close - open));
+      const wickUp = 0.14 + Math.abs(Math.sin(i * 3.7)) * 0.42;
+      const wickDown = 0.14 + Math.abs(Math.cos(i * 2.9)) * 0.42;
+      const high = Math.max(open, close) + wickUp;
+      const low = Math.min(open, close) - wickDown;
+      const wickH = high - low;
+      const wickCenter = (high + low) * 0.5;
+      const z = Math.sin(u * Math.PI) * 1.15 - 0.9 + Math.cos(i * 0.5) * 0.18;
+
+      const body = new THREE.Mesh(unitPlaneGeo, bullish ? bullBodyMat : bearBodyMat);
+      body.position.set(x, bodyCenter, z);
+      body.scale.set(small ? 0.28 : 0.24, bodyH, 1);
+      chartGroup.add(body);
+
+      const wick = new THREE.Mesh(unitPlaneGeo, bullish ? bullWickMat : bearWickMat);
+      wick.position.set(x, wickCenter, z - 0.01);
+      wick.scale.set(0.032, wickH, 1);
+      chartGroup.add(wick);
+
+      const volH = 0.35 + Math.min(1.85, bodyH * 2.2 + Math.abs(Math.sin(i * 1.7)) * 0.65);
+      const vol = new THREE.Mesh(unitPlaneGeo, volMat);
+      vol.position.set(x, -3.45 + volH * 0.5, z - 0.6);
+      vol.scale.set(small ? 0.2 : 0.17, volH, 1);
+      chartGroup.add(vol);
+
+      candles.push({
+        body,
+        wick,
+        vol,
+        x,
+        baseOpen: open,
+        baseClose: close,
+        bullish,
+        phase: i * 0.42,
+        wickUp,
+        wickDown,
+        volH,
+      });
+
+      if (i % 4 === 0 || i === candleCount - 1) {
+        trendPoints.push(new THREE.Vector3(x, close + (bullish ? 0.12 : -0.12), z + 0.08));
+      }
     }
 
-    /* ---- 5. Sweeping 3D Market-Structure Trajectories (Zero Boxes / Zero Squares) ---- */
+    // Glowing constellation market-structure trendline connecting key swing pivots
+    const trendGeo = track(new THREE.BufferGeometry().setFromPoints(trendPoints));
+    const trendMat = track(
+      new THREE.LineBasicMaterial({
+        color: 0xd8b4fe,
+        transparent: true,
+        opacity: 0.62,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const trendLine = new THREE.Line(trendGeo, trendMat);
+    chartGroup.add(trendLine);
+
+    // Luminous star-nodes at each constellation swing pivot
+    const pivotPositions = new Float32Array(trendPoints.length * 3);
+    const pivotColors = new Float32Array(trendPoints.length * 3);
+    const pivotSizes = new Float32Array(trendPoints.length);
+    const pivotPhases = new Float32Array(trendPoints.length);
+    trendPoints.forEach((pt, idx) => {
+      pivotPositions[idx * 3] = pt.x;
+      pivotPositions[idx * 3 + 1] = pt.y;
+      pivotPositions[idx * 3 + 2] = pt.z;
+      const isLast = idx === trendPoints.length - 1;
+      const c = isLast ? new THREE.Color(0xffffff) : idx % 2 === 0 ? new THREE.Color(0x7dd3fc) : new THREE.Color(0xd8b4fe);
+      pivotColors[idx * 3] = c.r;
+      pivotColors[idx * 3 + 1] = c.g;
+      pivotColors[idx * 3 + 2] = c.b;
+      pivotSizes[idx] = isLast ? 7.5 : 4.2;
+      pivotPhases[idx] = idx * 1.1;
+    });
+    const pivotGeo = track(new THREE.BufferGeometry());
+    pivotGeo.setAttribute("position", new THREE.BufferAttribute(pivotPositions, 3));
+    pivotGeo.setAttribute("aColor", new THREE.BufferAttribute(pivotColors, 3));
+    pivotGeo.setAttribute("aSize", new THREE.BufferAttribute(pivotSizes, 1));
+    pivotGeo.setAttribute("aPhase", new THREE.BufferAttribute(pivotPhases, 1));
+    const pivotStars = new THREE.Points(pivotGeo, galaxyMat);
+    chartGroup.add(pivotStars);
+
+    /* ---- 6. Sweeping Cosmic Chart Trajectory Ribbons (Weaving Through Galaxy) ---- */
     const ribbonMats: THREE.ShaderMaterial[] = [];
 
     const addStructureRibbon = (
@@ -598,7 +748,7 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
         tilt?: number;
       },
     ) => {
-      const rGeo = track(buildCurvedRibbon(pts, opts.width, opts.segments ?? (small ? 96 : 168), opts.tilt ?? 1.25));
+      const rGeo = track(buildCurvedRibbon(pts, opts.width, opts.segments ?? (small ? 88 : 160), opts.tilt ?? 1.3));
       const rMat = track(
         new THREE.ShaderMaterial({
           uniforms: {
@@ -624,154 +774,108 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       world.add(new THREE.Mesh(rGeo, rMat));
     };
 
-    // Primary ascending institutional market-structure impulse trajectory (BOS wave)
+    // Primary ascending EMA trajectory weaving straight across the galaxy core
     addStructureRibbon(
       [
-        new THREE.Vector3(-25, -2.55, -2.8),
-        new THREE.Vector3(-12, -1.75, -1.4),
-        new THREE.Vector3(-4.5, -0.85, -0.4),
-        new THREE.Vector3(0.4, -1.35, -0.9),
-        new THREE.Vector3(4.2, 0.72, -1.3),
-        new THREE.Vector3(8.5, 0.18, -2.1),
-        new THREE.Vector3(13.6, 2.05, -3.4),
-        new THREE.Vector3(24.0, 2.85, -5.6),
+        new THREE.Vector3(-24, -2.55, -2.4),
+        new THREE.Vector3(-11, -1.75, -1.2),
+        new THREE.Vector3(-4.0, -0.75, -0.5),
+        new THREE.Vector3(0.8, -1.15, -1.0),
+        new THREE.Vector3(4.6, 0.85, -1.5),
+        new THREE.Vector3(9.0, 0.45, -2.3),
+        new THREE.Vector3(14.0, 2.15, -3.5),
+        new THREE.Vector3(24.0, 2.95, -5.6),
       ],
       {
         width: 0.34,
         speed: 0.11,
-        offset: 0.08,
+        offset: 0.1,
         shift: 0.2,
-        amp: 0.22,
-        opacity: 0.92,
+        amp: 0.18,
+        opacity: 0.9,
         glowMode: 0.65,
-        colorA: 0x1d68ff,
-        colorB: 0x9cd6ff,
+        colorA: 0x3b82f6,
+        colorB: 0xe9d5ff,
         tilt: 1.48,
       },
     );
 
-    // Secondary higher-timeframe structural support / liquidity sweep curve
+    // Secondary violet higher-timeframe structural curve
     addStructureRibbon(
       [
-        new THREE.Vector3(-26, -3.1, -3.8),
-        new THREE.Vector3(-11, -2.4, -2.2),
-        new THREE.Vector3(-3.2, -1.9, -1.2),
-        new THREE.Vector3(2.8, -0.65, -1.8),
-        new THREE.Vector3(9.8, 0.48, -2.8),
-        new THREE.Vector3(16.4, 1.35, -4.4),
-        new THREE.Vector3(26.0, 1.95, -6.8),
+        new THREE.Vector3(-26, -3.0, -3.8),
+        new THREE.Vector3(-11, -2.25, -2.2),
+        new THREE.Vector3(-2.6, -1.65, -1.4),
+        new THREE.Vector3(3.2, -0.35, -1.9),
+        new THREE.Vector3(10.0, 0.72, -2.8),
+        new THREE.Vector3(16.8, 1.55, -4.4),
+        new THREE.Vector3(26.0, 2.15, -6.8),
       ],
       {
         width: 0.26,
         speed: 0.085,
-        offset: 0.44,
+        offset: 0.46,
         shift: 1.7,
-        amp: 0.18,
-        opacity: 0.76,
+        amp: 0.16,
+        opacity: 0.78,
         glowMode: 0.5,
-        colorA: 0x6b45f0,
-        colorB: 0x4ca1ff,
+        colorA: 0x9333ea,
+        colorB: 0x7dd3fc,
         tilt: 1.38,
       },
     );
 
-    // High-order equilibrium curve curving softly through the upper mid-right horizon
+    // Upper ice-blue liquidity horizon arc
     addStructureRibbon(
       [
-        new THREE.Vector3(-24, -1.45, -5.6),
-        new THREE.Vector3(-8, -0.35, -3.5),
-        new THREE.Vector3(1.5, 1.15, -2.8),
-        new THREE.Vector3(6.8, 1.92, -3.6),
-        new THREE.Vector3(14.5, 2.72, -5.0),
-        new THREE.Vector3(26, 3.45, -7.8),
+        new THREE.Vector3(-24, -1.1, -5.8),
+        new THREE.Vector3(-8, -0.1, -3.6),
+        new THREE.Vector3(2.0, 1.35, -2.8),
+        new THREE.Vector3(7.4, 2.05, -3.6),
+        new THREE.Vector3(15.0, 2.95, -5.2),
+        new THREE.Vector3(26, 3.6, -7.8),
       ],
       {
-        width: 0.20,
+        width: 0.18,
         speed: 0.095,
-        offset: 0.72,
+        offset: 0.74,
         shift: 3.1,
-        amp: 0.20,
+        amp: 0.18,
         opacity: 0.62,
-        glowMode: 0.7,
-        colorA: 0x3b82f6,
-        colorB: 0xbde4ff,
+        glowMode: 0.72,
+        colorA: 0x38bdf8,
+        colorB: 0xd8b4fe,
         tilt: 1.42,
       },
     );
 
-    // Wide sweeping liquidity sweep arcs rising cleanly from lower depths
-    addStructureRibbon(
-      [
-        new THREE.Vector3(-20, -3.2, -1.8),
-        new THREE.Vector3(-7.5, -1.9, -0.5),
-        new THREE.Vector3(1.8, -0.1, -0.2),
-        new THREE.Vector3(9.4, 1.6, -1.8),
-        new THREE.Vector3(20.5, 2.95, -4.5),
-      ],
-      {
-        width: 0.14,
-        speed: 0.14,
-        offset: 0.26,
-        shift: 0.85,
-        amp: 0.15,
-        opacity: 0.72,
-        glowMode: 0.85,
-        colorA: 0x2575ff,
-        colorB: 0xd0eeff,
-        tilt: 1.5,
-      },
-    );
-
-    addStructureRibbon(
-      [
-        new THREE.Vector3(-22, -2.1, -6.4),
-        new THREE.Vector3(-6, -1.2, -4.2),
-        new THREE.Vector3(3.5, 0.25, -3.8),
-        new THREE.Vector3(12, 1.75, -5.6),
-        new THREE.Vector3(24, 2.45, -8.8),
-      ],
-      {
-        width: 0.18,
-        speed: 0.075,
-        offset: 0.61,
-        shift: 2.5,
-        amp: 0.24,
-        opacity: 0.56,
-        glowMode: 0.6,
-        colorA: 0x7c5cff,
-        colorB: 0x62b4ff,
-        tilt: 1.35,
-      },
-    );
-
-    // Delicate ambient full-width market-data flow filaments at layered Z depths
-    const filamentCount = small ? 10 : 16;
-    for (let i = 0; i < filamentCount; i++) {
-      const f = i / Math.max(1, filamentCount - 1);
-      const baseY = THREE.MathUtils.lerp(-2.9, 3.1, f);
-      const baseZ = THREE.MathUtils.lerp(-2.0, -11.5, (i * 0.37) % 1);
-      const waveAmp = 0.28 + ((i * 0.53) % 1) * 0.72;
-      const ph = i * 0.94;
+    // Subtle cosmic dust ribbons drifting in deep Z
+    for (let i = 0; i < (small ? 5 : 8); i++) {
+      const f = i / 7;
+      const baseY = THREE.MathUtils.lerp(-2.8, 3.0, f);
+      const baseZ = THREE.MathUtils.lerp(-2.4, -11.0, (i * 0.37) % 1);
       const pts: THREE.Vector3[] = [];
-      for (let s = 0; s <= 6; s++) {
-        const u = s / 6;
-        const x = THREE.MathUtils.lerp(-27, 29, u);
-        const y = baseY + Math.sin(u * Math.PI * 2.1 + ph) * waveAmp + (u - 0.35) * (0.65 + (i % 3) * 0.35);
-        const z = baseZ + Math.cos(u * Math.PI * 1.5 - ph) * 1.2;
-        pts.push(new THREE.Vector3(x, y, z));
+      for (let s = 0; s <= 5; s++) {
+        const u = s / 5;
+        pts.push(
+          new THREE.Vector3(
+            THREE.MathUtils.lerp(-27, 29, u),
+            baseY + Math.sin(u * Math.PI * 2 + i) * 0.45 + (u - 0.35) * 0.9,
+            baseZ + Math.cos(u * Math.PI * 1.4 - i) * 1.1,
+          ),
+        );
       }
-
       addStructureRibbon(pts, {
-        width: 0.06 + (i % 3) * 0.032,
-        speed: 0.042 + ((i * 0.29) % 1) * 0.075,
-        offset: (i * 0.43) % 1,
-        shift: i * 0.7,
-        amp: 0.14 + (i % 3) * 0.06,
-        opacity: i % 3 === 0 ? 0.46 : 0.26,
+        width: 0.075,
+        speed: 0.048 + (i % 3) * 0.02,
+        offset: (i * 0.37) % 1,
+        shift: i * 0.9,
+        amp: 0.14,
+        opacity: 0.32,
         glowMode: 0.85,
-        colorA: i % 4 === 0 ? 0x6f4aff : 0x1a63ff,
-        colorB: i % 3 === 0 ? 0xaad8ff : 0x4ca1ff,
-        segments: small ? 64 : 104,
+        colorA: i % 2 === 0 ? 0x7c3aed : 0x2563eb,
+        colorB: i % 2 === 0 ? 0x93c5fd : 0xc084fc,
+        segments: small ? 56 : 96,
         tilt: 1.4,
       });
     }
@@ -789,16 +893,22 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
 
       if (aspect < 0.78) {
         camera.fov = 50;
-        baseCamPos.set(0.4, 2.75, 16.5);
-        baseLookAt.set(0.8, 0.2, -4.0);
+        baseCamPos.set(0.2, 2.1, 17.5);
+        baseLookAt.set(0.6, 0.2, -4.0);
+        galaxyGroup.position.set(1.2, 0.75, -5.2);
+        galaxyGroup.scale.setScalar(0.84);
       } else if (aspect < 1.15) {
         camera.fov = 45;
-        baseCamPos.set(0.2, 2.9, 14.8);
+        baseCamPos.set(0.1, 2.15, 15.2);
         baseLookAt.set(1.0, 0.2, -4.0);
+        galaxyGroup.position.set(2.3, 0.55, -4.8);
+        galaxyGroup.scale.setScalar(0.92);
       } else {
         camera.fov = 42;
-        baseCamPos.set(0.0, 3.0, 13.5);
-        baseLookAt.set(1.2, 0.25, -4.0);
+        baseCamPos.set(0.0, 2.2, 14.0);
+        baseLookAt.set(1.4, 0.25, -4.0);
+        galaxyGroup.position.set(3.2, 0.45, -4.8);
+        galaxyGroup.scale.setScalar(1.0);
       }
 
       camera.position.copy(baseCamPos);
@@ -835,29 +945,51 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       backdropMat.uniforms.uTime.value = t;
       backdropMat.uniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
 
-      for (let i = 0; i < waveMats.length; i++) {
-        waveMats[i].uniforms.uTime.value = t;
-        waveMats[i].uniforms.uPointer.value.set(pointerSmooth.x, pointerSmooth.y);
-      }
-      for (let i = 0; i < veilMats.length; i++) {
-        veilMats[i].uniforms.uTime.value = t;
-      }
+      starShellMat.uniforms.uTime.value = t * 0.8;
+      galaxyMat.uniforms.uTime.value = t;
+      galaxyPoints.rotation.y = t * 0.055;
+      starShell.rotation.y = t * 0.008;
+
       for (let i = 0; i < ribbonMats.length; i++) {
         ribbonMats[i].uniforms.uTime.value = t;
       }
 
-      const driftX = reduced ? 0 : Math.sin(t * 0.16) * 0.35;
-      const driftY = reduced ? 0 : Math.cos(t * 0.13) * 0.18;
+      // Gentle live breathing on the 3D candlestick chart integrated into the galaxy
+      const breatheScale = reduced ? 0 : 1;
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        const lift = Math.sin(t * 0.9 + c.phase) * 0.14 * breatheScale;
+        const delta = Math.sin(t * 1.45 + c.phase * 1.3) * 0.11 * breatheScale;
+        const open = c.baseOpen + lift;
+        const close = c.baseClose + lift + delta;
+        const bodyH = Math.max(0.12, Math.abs(close - open));
+        const high = Math.max(open, close) + c.wickUp;
+        const low = Math.min(open, close) - c.wickDown;
+        c.body.position.y = (open + close) * 0.5;
+        c.body.scale.y = bodyH;
+        c.wick.position.y = (high + low) * 0.5;
+        c.wick.scale.y = high - low;
+        const vPulse = 0.85 + 0.15 * Math.sin(t * 1.3 + c.phase);
+        const vH = c.volH * vPulse;
+        c.vol.scale.y = vH;
+        c.vol.position.y = -3.45 + vH * 0.5;
+      }
+
+      const driftX = reduced ? 0 : Math.sin(t * 0.15) * 0.34;
+      const driftY = reduced ? 0 : Math.cos(t * 0.12) * 0.16;
       camera.position.set(
-        baseCamPos.x + driftX + pointerSmooth.x * 0.75,
-        baseCamPos.y + driftY + pointerSmooth.y * 0.36,
+        baseCamPos.x + driftX + pointerSmooth.x * 0.7,
+        baseCamPos.y + driftY + pointerSmooth.y * 0.34,
         baseCamPos.z,
       );
       camera.lookAt(
-        baseLookAt.x + pointerSmooth.x * 0.32,
-        baseLookAt.y + pointerSmooth.y * 0.15,
+        baseLookAt.x + pointerSmooth.x * 0.28,
+        baseLookAt.y + pointerSmooth.y * 0.14,
         baseLookAt.z,
       );
+
+      // Gentle opacity pulse on constellation trend line
+      trendMat.opacity = 0.5 + 0.14 * Math.sin(t * 0.9);
 
       renderer.clear();
       renderer.render(backdropScene, backdropCam);
@@ -932,15 +1064,15 @@ export default function KairosHeroEnvironment({ className }: KairosHeroEnvironme
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 overflow-hidden bg-background ${className ?? ""}`}
     >
-      {/* Seamless CSS atmospheric fallback if WebGL is unavailable */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_70%_44%,rgba(28,104,255,0.28),transparent_68%),radial-gradient(ellipse_68%_55%_at_86%_22%,rgba(104,54,218,0.20),transparent_66%),radial-gradient(ellipse_60%_50%_at_28%_78%,rgba(30,90,210,0.16),transparent_68%),linear-gradient(180deg,#020612_0%,#050d22_56%,#04070e_100%)]" />
+      {/* Seamless CSS deep-space galaxy fallback if WebGL is unavailable */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_58%_at_66%_48%,rgba(147,51,234,0.34),transparent_65%),radial-gradient(ellipse_85%_68%_at_62%_50%,rgba(47,124,255,0.28),transparent_70%),radial-gradient(ellipse_62%_48%_at_22%_24%,rgba(79,70,229,0.22),transparent_66%),linear-gradient(180deg,#02030b_0%,#06081a_52%,#04070e_100%)]" />
 
-      {/* Full-width seamless 3D liquidity & market-structure visualization */}
+      {/* Full-width 3D spiral galaxy integrated with financial charts */}
       <canvas ref={canvasRef} className="relative block size-full" />
 
-      {/* Gentle edge-less contrast veil preserving crisp headline readability while letting 3D currents breathe */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_58%_68%_at_16%_38%,rgba(3,6,14,0.68)_0%,rgba(3,6,14,0.32)_52%,transparent_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,5,12,0.44)_0%,transparent_22%,transparent_76%,var(--background)_100%)]" />
+      {/* Soft edge-less contrast veil preserving crisp headline readability while galaxy & charts breathe */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_56%_68%_at_16%_38%,rgba(3,5,14,0.66)_0%,rgba(3,5,14,0.28)_54%,transparent_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,3,11,0.44)_0%,transparent_22%,transparent_76%,var(--background)_100%)]" />
     </div>
   );
 }
