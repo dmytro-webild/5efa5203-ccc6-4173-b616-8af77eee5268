@@ -172,11 +172,11 @@ export default function HomePage() {
             },
             {
               title: "Elite",
-              price: "$799",
+              price: "$300",
               period: "/quarter",
               billingCycle: "quarterly",
-              billingNote: "Total charge: $799 billed every 3 months",
-              monthlyEquivalent: "Approximately $266/month equivalent",
+              billingNote: "Total charge: $300 billed every 3 months",
+              monthlyEquivalent: "Approximately $100/month equivalent",
               description: "Advanced institutional methodology and private support for committed students.",
               features: [
                 "Everything in Standard",
@@ -189,16 +189,16 @@ export default function HomePage() {
                 "Structured Skill Development",
               ],
               button: {
-                text: "Start Elite — $799/qtr",
+                text: "Start Elite — $300/qtr",
                 href: WHOP_CHECKOUT_URL,
               },
             },
             {
               title: "Premium",
-              price: "$999",
+              price: "$1,000",
               period: "/quarter",
               billingCycle: "quarterly",
-              billingNote: "Total charge: $999 billed every 3 months",
+              billingNote: "Total charge: $1,000 billed every 3 months",
               monthlyEquivalent: "Approximately $333/month equivalent",
               description: "The flagship institutional ecosystem with the complete video library, session breakdowns, and priority Discord access.",
               badge: "Flagship Access",
@@ -214,7 +214,7 @@ export default function HomePage() {
                 "Comprehensive Trading Development Roadmap",
               ],
               button: {
-                text: "Join Premium — $999/qtr",
+                text: "Join Premium — $1,000/qtr",
                 href: WHOP_CHECKOUT_URL,
               },
             },
@@ -283,11 +283,11 @@ export default function HomePage() {
           items={[
             {
               title: "What is the difference between Standard, Elite, and Premium?",
-              description: "Standard ($199/month) establishes core fundamentals including market structure, liquidity basics, price action, risk management, and community Discord access. Elite ($799/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, setup breakdowns, and private Discord support. Premium ($999/quarter) is the flagship tier adding the full education library, session timing breakdowns, recorded video lessons, downloadable resources, advanced strategy breakdowns, and priority Discord access.",
+              description: "Standard ($199/month) establishes core fundamentals including market structure, liquidity basics, price action, risk management, and community Discord access. Elite ($300/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, setup breakdowns, and private Discord support. Premium ($1,000/quarter) is the flagship tier adding the full education library, session timing breakdowns, recorded video lessons, downloadable resources, advanced strategy breakdowns, and priority Discord access.",
             },
             {
               title: "How do monthly and quarterly billing charges work?",
-              description: "Standard is billed monthly at $199 per charge. Elite is billed quarterly at a total charge of $799 every three months (approximately $266/month equivalent). Premium is billed quarterly at a total charge of $999 every three months (approximately $333/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
+              description: "Standard is billed monthly at $199 per charge. Elite is billed quarterly at a total charge of $300 every three months (approximately $100/month equivalent). Premium is billed quarterly at a total charge of $1,000 every three months (approximately $333/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
             },
             {
               title: "Can I cancel my membership anytime?",
