@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { stageHush } from "@/components/kit/stageHush";
 import { useWebildHold } from "@/components/kit/webildReady";
 import { createRenderer, releaseRenderer } from "@/components/kit/webgl";
-import { DRIFT_SETS, type DriftSet } from "@/components/kit/driftShapes";
+import { DRIFT_SETS, type DriftMotion, type DriftSet } from "@/components/kit/driftShapes";
 
 type DriftRole = "hero" | "galaxy" | "stars" | "model" | "close";
 
@@ -42,7 +42,7 @@ mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1., 0., 0., 0., c,
 
 const VERTEX = `
 attribute vec3 aHero, aGalaxy, aStars, aModel, aClose; attribute vec2 aSeed;
-uniform float uTime, uFrom, uTo, uMix, uPower, uSize, uPR, uCalm, uRing; uniform vec3 uPointer; uniform vec2 uTilt;
+uniform float uTime, uFrom, uTo, uMix, uPower, uSize, uPR, uCalm, uRing, uMotion; uniform vec3 uPointer; uniform vec2 uTilt;
 uniform vec3 teal, blue, violet, pink;
 varying vec3 vColor; varying float vAlpha;
 ${NOISE}
@@ -50,6 +50,15 @@ vec3 role(int k, out vec3 col){
   float t = uTime * uCalm;
   if (k == 0) {
     vec3 p = aHero;
+    if (uMotion > .5) {
+      if (uMotion > 1.5) {
+        p.x += sin(t * .22 + aSeed.x * 6.2832) * .08;
+        p.y += cos(t * .18 + aSeed.y * 6.2832) * .12;
+      }
+      p = rotY(uTilt.x * .25) * rotX(uTilt.y * .15) * p;
+      col = mix(violet, teal, smoothstep(-2.8, 2.6, p.y + p.x * .3));
+      return p;
+    }
     vec3 tc = uRing > 0. ? vec3(normalize(p.xy + 1e-4) * uRing, 0.) : vec3(0.);
     vec3 n = normalize(p - tc + 1e-4);
     float w = snoise(p * .6 + vec3(0., 0., t * .25)) * .3 + snoise(p * 1.6 - t * .2) * .09;
@@ -70,6 +79,16 @@ vec3 role(int k, out vec3 col){
     vec3 p = rotY(sin(t * .3) * .45 - .35 + uTilt.x) * aModel;
     p = rotX(uTilt.y * .6) * p;
     col = mix(violet, teal, smoothstep(-1.4, 1.6, aModel.y));
+    return p;
+  }
+  if (k == 4 && uMotion > .5) {
+    vec3 p = aClose;
+    if (uMotion > 1.5) {
+      p.x += sin(t * .22 + aSeed.x * 6.2832) * .08;
+      p.y += cos(t * .18 + aSeed.y * 6.2832) * .12;
+    }
+    p = rotY(uTilt.x * .25) * rotX(uTilt.y * .15) * p;
+    col = mix(vec3(.75, .85, 1.), teal, aSeed.y);
     return p;
   }
   vec3 p = k == 2 ? aStars : aClose; p.z += mod(t * .6 + aSeed.x * 12., 12.) - 13.;
@@ -102,9 +121,9 @@ const FRAGMENT = `
 varying vec3 vColor; varying float vAlpha;
 void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); gl_FragColor = vec4(vColor * a, a * vAlpha); }`;
 
-type ParticleDriftStageProps = { variant?: string; set?: DriftSet; className?: string };
+type ParticleDriftStageProps = { variant?: string; set?: DriftSet; motion?: DriftMotion; className?: string };
 
-export default function ParticleDriftStage({ variant = "drift", set: custom, className }: ParticleDriftStageProps) {
+export default function ParticleDriftStage({ variant = "drift", set: custom, motion, className }: ParticleDriftStageProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ready = useWebildHold(wrapRef);
@@ -113,6 +132,8 @@ export default function ParticleDriftStage({ variant = "drift", set: custom, cla
     const wrap = wrapRef.current!;
     const canvas = canvasRef.current!;
     const set = custom ?? DRIFT_SETS[variant] ?? DRIFT_SETS.drift;
+    const resolvedMotion = motion ?? set.motion ?? "default";
+    const motionValue = resolvedMotion === "drift" ? 2 : resolvedMotion === "static" ? 1 : 0;
     const t0 = performance.now();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = !matchMedia("(min-width: 880px)").matches;
@@ -149,7 +170,7 @@ export default function ParticleDriftStage({ variant = "drift", set: custom, cla
 
     const mat = new THREE.ShaderMaterial({
       uniforms: {
-        uTime: { value: 0 }, uFrom: { value: 0 }, uTo: { value: 0 }, uMix: { value: 0 }, uRing: { value: set.heroRing },
+        uTime: { value: 0 }, uFrom: { value: 0 }, uTo: { value: 0 }, uMix: { value: 0 }, uRing: { value: set.heroRing }, uMotion: { value: motionValue },
         uPointer: { value: new THREE.Vector3(99, 99, 0) }, uPower: { value: 0 }, uTilt: { value: new THREE.Vector2() },
         uSize: { value: small ? 2.8 : 3.3 }, uPR: { value: renderer.getPixelRatio() }, uCalm: { value: reduced ? 0 : 1 },
         teal: { value: new THREE.Color() }, blue: { value: new THREE.Color() }, violet: { value: new THREE.Color() }, pink: { value: new THREE.Color() },
@@ -307,7 +328,7 @@ export default function ParticleDriftStage({ variant = "drift", set: custom, cla
       moteMat.dispose();
       releaseRenderer(renderer);
     };
-  }, [variant, custom, ready]);
+  }, [variant, custom, motion, ready]);
 
   return (
     <div ref={wrapRef} aria-hidden="true" className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-background ${className ?? ""}`}>

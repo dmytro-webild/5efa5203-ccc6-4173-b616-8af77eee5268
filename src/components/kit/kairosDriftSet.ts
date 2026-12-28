@@ -1,4 +1,5 @@
-import type { DriftBuild, DriftSet } from "@/components/kit/driftShapes";
+import type { DriftBuild, DriftMotion, DriftSet } from "@/components/kit/driftShapes";
+import wordsPoints from "@/components/kit/kairosWordsPoints.json";
 
 const rnd = Math.random;
 const TAU = Math.PI * 2;
@@ -7,6 +8,23 @@ const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
 const fill = (count: number, at: (i: number) => [number, number, number]) => {
   const out = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) out.set(at(i), i * 3);
+  return out;
+};
+
+const WORD_CLOUD_SCALE = 2.65;
+
+/** Generated silhouette word-cloud particle shape (6000 xyz points cycled to count) */
+const floatingWordsSilhouette: DriftBuild = (count) => {
+  const src = wordsPoints.positions;
+  const total = Math.floor(src.length / 3);
+  const out = new Float32Array(count * 3);
+  if (total <= 0) return out;
+  for (let i = 0; i < count; i++) {
+    const s = (i % total) * 3;
+    out[i * 3] = src[s] * WORD_CLOUD_SCALE;
+    out[i * 3 + 1] = src[s + 1] * WORD_CLOUD_SCALE;
+    out[i * 3 + 2] = src[s + 2] * WORD_CLOUD_SCALE;
+  }
   return out;
 };
 
@@ -102,13 +120,16 @@ const orbitalChartRing: DriftBuild = (n) =>
     return [x, y, z];
   });
 
+const wordsMotion: DriftMotion = wordsPoints.motion === "static" ? "static" : "drift";
+
 export const KAIROS_DRIFT_SET: DriftSet = {
   id: "kairos-galaxy-charts",
-  label: "KAIROS spiral galaxy & orbital market charts",
+  label: "KAIROS floating word silhouette, spiral galaxy & orbital market charts",
   heroRing: 0,
-  hero: spiralGalaxy,
+  motion: wordsMotion,
+  hero: floatingWordsSilhouette,
   galaxy: spiralGalaxy,
   stars: cosmicMilkyWay,
   model: orbitalChartRing,
-  close: cosmicMilkyWay,
+  close: floatingWordsSilhouette,
 };
