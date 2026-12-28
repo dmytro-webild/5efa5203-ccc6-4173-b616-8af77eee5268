@@ -66,7 +66,7 @@ const CommunitySection = ({
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
     <SectionCandleBackdrop variant="dual" />
     <div className="kit-card relative z-10 mx-auto grid w-[var(--container)] grid-cols-1 gap-8 overflow-hidden p-[1.5rem] lg:grid-cols-12 lg:gap-10 lg:p-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_28%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-85" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_28%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-95" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_20%,transparent)] blur-[110px]" />
 
       <div className="flex flex-col gap-6 lg:col-span-7">
@@ -120,9 +120,9 @@ const CommunitySection = ({
 
       <BlurReveal
         delay={0.18}
-        className="glass-subcard flex flex-col overflow-hidden rounded-[1.5rem] bg-[linear-gradient(155deg,rgba(255,255,255,0.08),rgba(4,9,22,0.52)_55%,color-mix(in_srgb,var(--accent-secondary)_14%,transparent))] lg:col-span-5"
+        className="glass-subcard flex flex-col overflow-hidden rounded-[1.5rem] bg-[radial-gradient(120%_70%_at_14%_0%,rgba(255,255,255,0.22),transparent_55%),linear-gradient(155deg,rgba(255,255,255,0.14),rgba(8,15,34,0.30)_52%,color-mix(in_srgb,var(--accent-secondary)_26%,transparent))] lg:col-span-5"
       >
-        <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-white/15 bg-white/[0.07] px-5 py-3.5 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
             <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-foreground">

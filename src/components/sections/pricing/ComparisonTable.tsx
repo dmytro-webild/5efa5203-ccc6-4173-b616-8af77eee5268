@@ -120,7 +120,7 @@ const ComparisonTable = ({
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
     <SectionCandleBackdrop variant="wave" />
     <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,2.75rem)] overflow-hidden p-[1.5rem] lg:p-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-85" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-95" />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-4">
@@ -142,7 +142,7 @@ const ComparisonTable = ({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-left">
           <thead>
-            <tr className="border-b border-white/10 bg-white/[0.03]">
+            <tr className="border-b border-white/15 bg-white/[0.06]">
               <th scope="col" className="w-[40%] p-5 font-mono text-[length:var(--text-label)] font-normal uppercase tracking-[var(--label-tracking)] text-muted-foreground">
                 Included Feature
               </th>
@@ -154,9 +154,9 @@ const ComparisonTable = ({
                 <p className="text-[length:var(--text-h3)] font-light">Elite</p>
                 <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$400/quarter</p>
               </th>
-              <th scope="col" className="relative w-[20%] border-x border-white/15 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--accent)_24%,transparent),color-mix(in_srgb,var(--accent-secondary)_14%,transparent))] p-5 text-center align-bottom">
-                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),rgba(255,255,255,0.8),var(--accent-secondary))]" />
-                <p className="mb-1.5 inline-flex rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">Flagship</p>
+              <th scope="col" className="relative w-[20%] border-x border-white/22 bg-[radial-gradient(120%_70%_at_50%_0%,rgba(255,255,255,0.22),transparent_60%),linear-gradient(180deg,color-mix(in_srgb,var(--accent)_34%,transparent),color-mix(in_srgb,var(--accent-secondary)_22%,transparent))] p-5 text-center align-bottom">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),rgba(255,255,255,0.95),var(--accent-secondary))]" />
+                <p className="glass-pill mb-1.5 inline-flex px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-white">Flagship</p>
                 <p className="text-[length:var(--text-h3)] font-light">Premium</p>
                 <p className="mt-1 font-mono text-[length:var(--text-label)] text-foreground tabular-nums">$1,000/quarter</p>
               </th>

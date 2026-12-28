@@ -72,7 +72,7 @@ const TestimonialPaperCarousel = ({
     <section ref={sectionRef} aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)]", className)}>
       <SectionCandleBackdrop variant="wave" />
       <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,3rem)] overflow-hidden p-[1.5rem] lg:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-80" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-95" />
         <div className="flex flex-col gap-4">
           {tag && (
             <BlurReveal as="p" className="glass-pill inline-flex w-fit px-3.5 py-1.5 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
@@ -94,7 +94,7 @@ const TestimonialPaperCarousel = ({
                 >
                   <BlurReveal delay={Math.min(index, 2) * 0.1} className="h-full">
                     <article className="glass-subcard glass-subcard-hover flex h-full flex-col gap-8 rounded-[1.375rem] p-6">
-                      <p aria-hidden="true" className="w-fit whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">{`[ ${pad(index + 1)} ]`}</p>
+                      <p aria-hidden="true" className="glass-pill w-fit whitespace-nowrap px-3 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground">{`[ ${pad(index + 1)} ]`}</p>
                       <blockquote className="text-balance text-[length:var(--text-h3)] font-light leading-[1.3] [overflow-wrap:anywhere]">{`“${item.quote}”`}</blockquote>
                       <div className="mt-auto flex items-center gap-4 border-t border-white/10 pt-4">
                         {item.imageSrc && (

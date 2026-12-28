@@ -68,7 +68,7 @@ const LearningPathway = ({
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
     <SectionCandleBackdrop variant="staircase" />
     <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.75rem,3vw,3.25rem)] overflow-hidden p-[1.5rem] lg:p-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_25%,var(--accent)_52%,var(--accent-secondary)_78%,transparent)] opacity-85" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_25%,var(--accent)_52%,var(--accent-secondary)_78%,transparent)] opacity-95" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 size-80 rounded-full bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] blur-[96px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-0 size-72 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_14%,transparent)] blur-[96px]" />
 

@@ -35,7 +35,7 @@ export default function NavbarDrift({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_30%,color-mix(in_srgb,var(--accent)_75%,white)_50%,rgba(255,255,255,0.55)_70%,transparent)] opacity-80"
+          className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_28%,color-mix(in_srgb,var(--accent)_80%,white)_50%,rgba(255,255,255,0.78)_72%,transparent)] opacity-95"
         />
         <div className="flex h-[3.5rem] items-center justify-between gap-4 px-2.5 pl-4">
           <a href="#home" className="flex items-center gap-2.5 text-[length:var(--text-body)]">
@@ -67,7 +67,7 @@ export default function NavbarDrift({
               <a
                 key={item.href + item.name}
                 href={item.href}
-                className="whitespace-nowrap rounded-full px-3.5 py-2 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground transition-all duration-300 hover:bg-white/10 hover:text-foreground hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] focus-visible:bg-white/10 focus-visible:text-foreground focus-visible:outline-none"
+                className="whitespace-nowrap rounded-full px-3.5 py-2 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground transition-[background-color,color,box-shadow] duration-300 hover:bg-white/[0.15] hover:text-foreground hover:shadow-[inset_0_1.25px_0_rgba(255,255,255,0.48),inset_0_-1px_0_rgba(124,185,255,0.28),0_6px_18px_-6px_color-mix(in_srgb,var(--accent)_48%,transparent)] focus-visible:bg-white/[0.15] focus-visible:text-foreground focus-visible:shadow-[inset_0_1.25px_0_rgba(255,255,255,0.48),inset_0_-1px_0_rgba(124,185,255,0.28),0_6px_18px_-6px_color-mix(in_srgb,var(--accent)_48%,transparent)] focus-visible:outline-none"
               >
                 {item.name}
               </a>
@@ -95,13 +95,13 @@ export default function NavbarDrift({
           inert={!open}
         >
           <div className="overflow-hidden">
-            <nav aria-label="Mobile" className="flex flex-col border-t border-white/10 px-5 pb-5 pt-2">
+            <nav aria-label="Mobile" className="flex flex-col border-t border-white/18 px-5 pb-5 pt-2">
               {navItems.map((item) => (
                 <a
                   key={item.href + item.name}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="border-b border-white/10 py-3.5 text-[length:var(--text-h3)] font-light tracking-[-0.03em] transition-colors hover:text-accent"
+                  className="border-b border-white/15 py-3.5 text-[length:var(--text-h3)] font-light tracking-[-0.03em] transition-colors hover:text-accent"
                 >
                   {item.name}
                 </a>

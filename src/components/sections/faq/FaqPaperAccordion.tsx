@@ -32,7 +32,7 @@ const FaqPaperAccordion = ({ title = "Questions people ask", items = DEFAULT_ITE
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)]", className)}>
       <SectionCandleBackdrop variant="horizon" />
       <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col items-center overflow-hidden p-[1.5rem] lg:p-12">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-85" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-95" />
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -top-24 h-56 w-[28rem] -translate-x-1/2 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[96px]" />
         <div className="glass-orb mb-5 flex size-10 items-center justify-center text-accent">
           <svg viewBox="0 0 22 22" aria-hidden="true" className="size-4">
@@ -50,7 +50,7 @@ const FaqPaperAccordion = ({ title = "Questions people ask", items = DEFAULT_ITE
                 key={item.title}
                 className={cn(
                   "glass-subcard overflow-hidden rounded-2xl transition-all duration-300",
-                  expanded && "bg-[linear-gradient(145deg,rgba(255,255,255,0.12),color-mix(in_srgb,var(--accent)_12%,transparent)_50%,rgba(8,14,32,0.44))] shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_12px_32px_-16px_rgba(0,2,10,0.72),0_0_24px_-12px_color-mix(in_srgb,var(--accent)_42%,transparent)]",
+                  expanded && "bg-[radial-gradient(120%_75%_at_14%_0%,rgba(255,255,255,0.24),transparent_54%),linear-gradient(145deg,rgba(255,255,255,0.16),color-mix(in_srgb,var(--accent)_18%,transparent)_48%,rgba(8,14,32,0.28))] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.56),inset_0_-1.25px_0_rgba(139,92,246,0.38),0_16px_42px_-16px_rgba(0,2,12,0.82),0_0_32px_-10px_color-mix(in_srgb,var(--accent)_56%,transparent)]",
                 )}
               >
                 <button

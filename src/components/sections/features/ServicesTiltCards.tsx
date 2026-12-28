@@ -59,7 +59,7 @@ const ServicesTiltCards = ({
       <SectionCandleBackdrop variant="beams" />
       <div className="relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,3rem)]">
         <div className="kit-card relative flex flex-col gap-4 overflow-hidden p-[1.5rem] lg:flex-row lg:items-end lg:justify-between lg:p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6)_25%,var(--accent)_52%,var(--accent-secondary)_78%,transparent)] opacity-80" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_25%,var(--accent)_52%,var(--accent-secondary)_78%,transparent)] opacity-95" />
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] blur-[88px]" />
           <div className="flex flex-col gap-4">
             {tag && (
@@ -120,7 +120,7 @@ const ServicesTiltCards = ({
                     )}
                   />
                   <div className="flex items-center justify-between gap-4">
-                    <p aria-hidden="true" className="whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">{`[ ${pad(index + 1)} ]`}</p>
+                    <p aria-hidden="true" className="glass-pill whitespace-nowrap px-3 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground">{`[ ${pad(index + 1)} ]`}</p>
                     {Icon && (
                       <div className={cn(
                         "glass-orb flex size-10 items-center justify-center transition-all duration-300 group-hover:scale-105",
@@ -174,7 +174,7 @@ const ServicesTiltCards = ({
                       )}
                       {item.valueLabel && (
                         <p className={cn(
-                          "rounded-xl bg-white/[0.045] px-3.5 py-2.5 font-mono text-[length:var(--text-label)] leading-[1.45] text-foreground/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_2px_0_0_color-mix(in_srgb,var(--accent)_75%,transparent)]",
+                          "rounded-xl bg-[linear-gradient(145deg,rgba(255,255,255,0.11),rgba(175,215,255,0.04)_52%,rgba(6,12,28,0.26))] px-3.5 py-2.5 font-mono text-[length:var(--text-label)] leading-[1.45] text-foreground/92 backdrop-blur-lg shadow-[inset_0_1.25px_0_rgba(255,255,255,0.34),inset_2px_0_0_color-mix(in_srgb,var(--accent)_88%,transparent),inset_0_-1px_0_rgba(139,92,246,0.22)]",
                           !(spanMd || spanLg) && "mt-auto",
                         )}>
                           {item.valueLabel}

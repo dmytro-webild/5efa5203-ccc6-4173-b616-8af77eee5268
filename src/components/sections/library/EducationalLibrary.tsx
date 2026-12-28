@@ -142,7 +142,7 @@ const EducationalLibrary = ({
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
       <SectionCandleBackdrop variant="pulse" />
       <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,2.75rem)] overflow-hidden p-[1.5rem] lg:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_28%,var(--accent-secondary)_52%,var(--accent)_76%,transparent)] opacity-85" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_28%,var(--accent-secondary)_52%,var(--accent)_76%,transparent)] opacity-95" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[96px]" />
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -262,7 +262,7 @@ const EducationalLibrary = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="library-preview-title"
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep/65 p-4 backdrop-blur-xl"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-deep/52 p-4 backdrop-blur-2xl saturate-150"
           >
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
