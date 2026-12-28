@@ -54,7 +54,6 @@ export default function Layout() {
             {
               title: "Support",
               links: [
-                { text: "Member Reviews", href: "#testimonial" },
                 { text: "FAQ", href: "#faq" },
                 { text: "Email Access", href: "#contact" },
                 { text: "Terms & Risk", href: "#trust" },

@@ -7,7 +7,6 @@ import ComparisonTable from "@/components/sections/pricing/ComparisonTable";
 import ChartSetupSession from "@/components/sections/coaching/ChartSetupSession";
 import EducationalLibrary from "@/components/sections/library/EducationalLibrary";
 import CommunitySection from "@/components/sections/community/CommunitySection";
-import TestimonialPaperCarousel from "@/components/sections/testimonial/TestimonialPaperCarousel";
 import FaqPaperAccordion from "@/components/sections/faq/FaqPaperAccordion";
 import ContactInlineField from "@/components/sections/contact/ContactInlineField";
 import RiskDisclosure from "@/components/sections/trust/RiskDisclosure";
@@ -181,6 +180,7 @@ export default function HomePage() {
               billingNote: "Total charge: $400 billed every 3 months",
               monthlyEquivalent: "Approximately $133/month equivalent",
               description: "Advanced institutional methodology and private support for committed students.",
+              highlighted: true,
               features: [
                 "Everything in Standard",
                 "Advanced ICT Methodology",
@@ -193,31 +193,6 @@ export default function HomePage() {
               ],
               button: {
                 text: "Start Elite — $400/qtr",
-                href: WHOP_CHECKOUT_URL,
-              },
-            },
-            {
-              title: "Premium",
-              price: "$1,000",
-              period: "/quarter",
-              billingCycle: "quarterly",
-              billingNote: "Total charge: $1,000 billed every 3 months",
-              monthlyEquivalent: "Approximately $333/month equivalent",
-              description: "The flagship institutional ecosystem with the complete video library, session breakdowns, and priority Discord access.",
-              badge: "Flagship Access",
-              highlighted: true,
-              features: [
-                "Everything in Standard and Elite",
-                "Advanced Trading Education Library",
-                "Trading Session Timing Breakdowns",
-                "Recorded Video Lessons",
-                "Downloadable Educational Resources",
-                "Priority Premium Discord Access",
-                "Advanced Strategy Breakdown Education",
-                "Comprehensive Trading Development Roadmap",
-              ],
-              button: {
-                text: "Join Premium — $1,000/qtr",
                 href: WHOP_CHECKOUT_URL,
               },
             },
@@ -247,62 +222,25 @@ export default function HomePage() {
         <CommunitySection joinHref={WHOP_CHECKOUT_URL} />
       </div>
 
-      <div id="testimonial" data-webild-section="TestimonialPaperCarousel" data-webild-section-id="TestimonialPaperCarousel-1" data-section="testimonial">
-        <TestimonialPaperCarousel
-          tag="Member Feedback"
-          title="Student Perspectives"
-          items={[
-            {
-              quote: "The fractal model changed everything for me.",
-              name: "Alex M.",
-              role: "Full-time Trader",
-              imageSrc: "https://img.b2bpic.net/free-photo/portrait-brutal-bearded-macho-male-dressed-suit-dark-grey-background_613910-1524.jpg",
-              imageAlt: "Portrait of Alex M., trading education student",
-            },
-            {
-              quote: "Clear, concise, and incredibly actionable.",
-              name: "Sarah P.",
-              role: "Beginner Trader",
-              imageSrc: "https://img.b2bpic.net/free-photo/portrait-businesswoman-with-laptop-sitting-front-window_23-2147880579.jpg",
-              imageAlt: "Portrait of Sarah P., trading education student",
-            },
-            {
-              quote: "Best EMA strategy I've ever encountered.",
-              name: "David W.",
-              role: "Swing Trader",
-              imageSrc: "https://img.b2bpic.net/free-photo/handsome-young-man-sitting-desk-working-with-laptop_1163-2364.jpg",
-              imageAlt: "Portrait of David W., trading education student",
-            },
-            {
-              quote: "Elite education, well worth the membership cost.",
-              name: "Mike R.",
-              role: "Forex Pro",
-              imageSrc: "https://img.b2bpic.net/free-photo/smiling-successful-middle-aged-business-leader_1262-5690.jpg",
-              imageAlt: "Portrait of Mike R., trading education student",
-            },
-          ]}
-        />
-      </div>
-
       <div id="faq" data-webild-section="FaqPaperAccordion" data-webild-section-id="FaqPaperAccordion-1" data-section="faq">
         <FaqPaperAccordion
           title="Frequently Asked Questions"
           items={[
             {
-              title: "What is the difference between Standard, Elite, and Premium?",
-              description: "Standard ($80/month) establishes core fundamentals including market structure, liquidity basics, price action, risk management, and community Discord access. Elite ($400/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, setup breakdowns, and private Discord support. Premium ($1,000/quarter) is the flagship tier adding the full education library, session timing breakdowns, recorded video lessons, downloadable resources, advanced strategy breakdowns, and priority Discord access.",
+              title: "What is the difference between Standard and Elite?",
+              description: "Standard ($80/month) establishes core fundamentals including the beginner trading curriculum, market structure fundamentals, liquidity concepts, price action education, risk management fundamentals, weekly educational announcements, the beginner learning roadmap, and community Discord access. Elite ($400/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, advanced liquidity concepts, trading setup breakdown education, advanced educational resources, structured skill development, and private Discord support.",
             },
             {
               title: "How do monthly and quarterly billing charges work?",
-              description: "Standard is billed monthly at $80 per charge. Elite is billed quarterly at a total charge of $400 every three months (approximately $133/month equivalent). Premium is billed quarterly at a total charge of $1,000 every three months (approximately $333/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
+              description: "Standard is billed monthly at a total charge of $80 per month. Elite is billed quarterly at a total charge of $400 every three months (approximately $133/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
             },
             {
               title: "Can I cancel my membership anytime?",
               description: "Yes. You can manage or cancel your subscription directly through your Whop account portal before your next billing date. Your access continues through the end of the current paid period.",
             },
             {
-              title: "Can I upgrade my membership tier later?",
-              description: "Yes. You can upgrade from Standard to Elite or Premium directly through your Whop portal at any time so your curriculum library and Discord roles update automatically with your new tier.",
+              title: "Can I upgrade from Standard to Elite later?",
+              description: "Yes. You can upgrade from Standard to Elite directly through your Whop portal at any time so your curriculum access and Discord role update automatically with your new tier.",
             },
             {
               title: "How do individual email-based account access and onboarding work?",
@@ -310,7 +248,7 @@ export default function HomePage() {
             },
             {
               title: "How do I get access to the Discord community?",
-              description: "After completing checkout on Whop, connect your Discord account right inside your Whop dashboard. No API keys are needed — your Standard, Elite, or Premium Discord role is automatically granted based on your active membership tier.",
+              description: "After completing checkout on Whop, connect your Discord account right inside your Whop dashboard. No API keys are needed — your Standard or Elite Discord role is automatically granted based on your active membership tier.",
             },
             {
               title: "Are trading profits guaranteed?",

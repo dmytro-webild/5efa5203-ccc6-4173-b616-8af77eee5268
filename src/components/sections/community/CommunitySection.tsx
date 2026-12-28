@@ -2,13 +2,14 @@ import { Hash, Lock, MessageSquare, ShieldCheck, Sparkles, Users } from "lucide-
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import BlurReveal from "@/components/kit/BlurReveal";
+import DepthTiltCard from "@/components/library/effects/DepthTiltCard";
 import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 type CommunityChannel = {
   name: string;
-  tier: "Standard" | "Elite" | "Premium";
+  tier: "Standard" | "Elite";
   note: string;
   locked?: boolean;
 };
@@ -31,7 +32,6 @@ const CHANNELS: CommunityChannel[] = [
   { name: "beginner-roadmap", tier: "Standard", note: "Guided onboarding for foundational members" },
   { name: "ict-breakdowns", tier: "Elite", note: "Order flow, displacement & fractal discussions", locked: true },
   { name: "private-support", tier: "Elite", note: "Focused peer & educator clarification threads", locked: true },
-  { name: "session-timing-desk", tier: "Premium", note: "Killzone analysis & priority study rooms", locked: true },
 ];
 
 const HIGHLIGHTS = [
@@ -43,7 +43,7 @@ const HIGHLIGHTS = [
   {
     icon: Users,
     title: "Tiered Member Support",
-    description: "Standard opens community channels, Elite unlocks private support, and Premium receives priority access.",
+    description: "Standard opens community channels and Elite unlocks private support.",
   },
   {
     icon: ShieldCheck,
@@ -118,59 +118,57 @@ const CommunitySection = ({
         </BlurReveal>
       </div>
 
-      <BlurReveal
-        delay={0.18}
-        className="glass-subcard flex flex-col overflow-hidden rounded-[1.5rem] bg-[radial-gradient(120%_70%_at_14%_0%,rgba(255,255,255,0.22),transparent_55%),linear-gradient(155deg,rgba(255,255,255,0.14),rgba(8,15,34,0.30)_52%,color-mix(in_srgb,var(--accent-secondary)_26%,transparent))] lg:col-span-5"
-      >
-        <div className="flex items-center justify-between border-b border-white/15 bg-white/[0.07] px-5 py-3.5 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
-            <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-foreground">
-              KAIROS Server Preview
+      <DepthTiltCard maxTilt={3.5} className="h-full lg:col-span-5">
+        <BlurReveal
+          delay={0.18}
+          className="glass-subcard flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-[radial-gradient(120%_70%_at_14%_0%,rgba(255,255,255,0.22),transparent_55%),linear-gradient(155deg,rgba(255,255,255,0.14),rgba(8,15,34,0.30)_52%,color-mix(in_srgb,var(--accent-secondary)_26%,transparent))]"
+        >
+          <div className="flex items-center justify-between border-b border-white/15 bg-white/[0.07] px-5 py-3.5 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
+            <div className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
+              <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-foreground">
+                KAIROS Server Preview
+              </p>
+            </div>
+            <span className="glass-pill inline-flex items-center gap-1 px-2.5 py-0.5 font-mono text-[length:var(--text-label)] text-muted-foreground">
+              <Sparkles className="size-3 text-accent-secondary" aria-hidden="true" />
+              Role-Gated
+            </span>
+          </div>
+
+          <ul className="flex flex-col divide-y divide-white/[0.08]">
+            {CHANNELS.map((channel) => (
+              <li key={channel.name} className="flex items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-white/[0.045]">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  {channel.locked ? (
+                    <Lock className="mt-0.5 size-3.5 shrink-0 text-accent-secondary" aria-hidden="true" />
+                  ) : (
+                    <Hash className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-mono text-[length:var(--text-small)] text-foreground">{channel.name}</p>
+                    <p className="mt-0.5 text-[length:var(--text-label)] text-muted-foreground">{channel.note}</p>
+                  </div>
+                </div>
+                <span
+                  className={cn(
+                    "glass-pill shrink-0 whitespace-nowrap px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase",
+                    channel.tier === "Elite" ? "text-accent" : "text-muted-foreground",
+                  )}
+                >
+                  {channel.tier}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-auto border-t border-white/10 bg-white/[0.025] px-5 py-3.5">
+            <p className="font-mono text-[length:var(--text-label)] text-muted-foreground">
+              Representative channel structure. Access unlocks immediately after Whop verification.
             </p>
           </div>
-          <span className="glass-pill inline-flex items-center gap-1 px-2.5 py-0.5 font-mono text-[length:var(--text-label)] text-muted-foreground">
-            <Sparkles className="size-3 text-accent-secondary" aria-hidden="true" />
-            Role-Gated
-          </span>
-        </div>
-
-        <ul className="flex flex-col divide-y divide-white/[0.08]">
-          {CHANNELS.map((channel) => (
-            <li key={channel.name} className="flex items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-white/[0.045]">
-              <div className="flex min-w-0 items-start gap-2.5">
-                {channel.locked ? (
-                  <Lock className="mt-0.5 size-3.5 shrink-0 text-accent-secondary" aria-hidden="true" />
-                ) : (
-                  <Hash className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
-                )}
-                <div className="min-w-0">
-                  <p className="font-mono text-[length:var(--text-small)] text-foreground">{channel.name}</p>
-                  <p className="mt-0.5 text-[length:var(--text-label)] text-muted-foreground">{channel.note}</p>
-                </div>
-              </div>
-              <span
-                className={cn(
-                  "glass-pill shrink-0 whitespace-nowrap px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase",
-                  channel.tier === "Premium"
-                    ? "text-accent-secondary"
-                    : channel.tier === "Elite"
-                      ? "text-accent"
-                      : "text-muted-foreground",
-                )}
-              >
-                {channel.tier}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto border-t border-white/10 bg-white/[0.025] px-5 py-3.5">
-          <p className="font-mono text-[length:var(--text-label)] text-muted-foreground">
-            Representative channel structure. Access unlocks immediately after Whop verification.
-          </p>
-        </div>
-      </BlurReveal>
+        </BlurReveal>
+      </DepthTiltCard>
     </div>
   </section>
 );
