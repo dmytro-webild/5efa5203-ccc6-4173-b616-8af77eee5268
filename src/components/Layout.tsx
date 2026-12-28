@@ -12,6 +12,7 @@ export default function Layout() {
             { name: "Methodology", href: "#methodology" },
             { name: "Pathway", href: "#pathway" },
             { name: "Memberships", href: "#pricing" },
+            { name: "1-on-1", href: "#chart-setup" },
             { name: "Library", href: "#library" },
             { name: "Community", href: "#community" },
             { name: "FAQ", href: "#faq" },
@@ -45,6 +46,7 @@ export default function Layout() {
               links: [
                 { text: "Membership Plans", href: "#pricing" },
                 { text: "Tier Comparison", href: "#comparison" },
+                { text: "1-on-1 Chart Setup", href: "#chart-setup" },
                 { text: "Discord Community", href: "#community" },
                 { text: "Whop Checkout", href: "https://whop.com/checkout/kairos" },
               ],

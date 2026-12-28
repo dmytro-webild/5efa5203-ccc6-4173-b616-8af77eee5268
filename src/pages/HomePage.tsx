@@ -4,6 +4,7 @@ import ServicesTiltCards from "@/components/sections/features/ServicesTiltCards"
 import LearningPathway from "@/components/sections/pathway/LearningPathway";
 import PricingGlassTiers from "@/components/sections/pricing/PricingGlassTiers";
 import ComparisonTable from "@/components/sections/pricing/ComparisonTable";
+import ChartSetupSession from "@/components/sections/coaching/ChartSetupSession";
 import EducationalLibrary from "@/components/sections/library/EducationalLibrary";
 import CommunitySection from "@/components/sections/community/CommunitySection";
 import TestimonialPaperCarousel from "@/components/sections/testimonial/TestimonialPaperCarousel";
@@ -232,6 +233,10 @@ export default function HomePage() {
 
       <div id="comparison" data-webild-section="ComparisonTable" data-webild-section-id="ComparisonTable-1" data-section="comparison">
         <ComparisonTable checkoutHref={WHOP_CHECKOUT_URL} />
+      </div>
+
+      <div id="chart-setup" data-webild-section="ChartSetupSession" data-webild-section-id="ChartSetupSession-1" data-section="chart-setup">
+        <ChartSetupSession />
       </div>
 
       <div id="library" data-webild-section="EducationalLibrary" data-webild-section-id="EducationalLibrary-1" data-section="library">
