@@ -34,11 +34,11 @@ type CandlePoint = {
 };
 
 const DEFAULT_PALETTE: ThemePalette = {
-  up: { r: 47, g: 124, b: 255 },
-  upBright: { r: 124, g: 185, b: 255 },
-  down: { r: 139, g: 92, b: 246 },
-  downBright: { r: 192, g: 142, b: 255 },
-  glow: { r: 230, g: 236, b: 255 },
+  up: { r: 147, g: 51, b: 234 },
+  upBright: { r: 192, g: 132, b: 252 },
+  down: { r: 168, g: 176, b: 188 },
+  downBright: { r: 226, g: 230, b: 236 },
+  glow: { r: 244, g: 245, b: 248 },
 };
 
 function parseColor(raw: string, fallback: RGB): RGB {
@@ -76,22 +76,13 @@ function rgba(c: RGB, a: number): string {
   return `rgba(${c.r}, ${c.g}, ${c.b}, ${Math.max(0, Math.min(1, a))})`;
 }
 
-function mixRgb(a: RGB, b: RGB, t: number): RGB {
-  const k = Math.max(0, Math.min(1, t));
-  return {
-    r: Math.round(a.r + (b.r - a.r) * k),
-    g: Math.round(a.g + (b.g - a.g) * k),
-    b: Math.round(a.b + (b.b - a.b) * k),
-  };
-}
-
 function readPalette(el: HTMLElement): ThemePalette {
   const cs = getComputedStyle(el);
-  const up = parseColor(cs.getPropertyValue("--accent"), DEFAULT_PALETTE.up);
-  const upBright = parseColor(cs.getPropertyValue("--particle-a"), DEFAULT_PALETTE.upBright);
-  const down = parseColor(cs.getPropertyValue("--accent-secondary"), DEFAULT_PALETTE.down);
-  const glow = parseColor(cs.getPropertyValue("--foreground"), DEFAULT_PALETTE.glow);
-  const downBright = mixRgb(down, glow, 0.38);
+  const up = parseColor(cs.getPropertyValue("--candle-up"), DEFAULT_PALETTE.up);
+  const upBright = parseColor(cs.getPropertyValue("--candle-up-bright"), DEFAULT_PALETTE.upBright);
+  const down = parseColor(cs.getPropertyValue("--candle-down"), DEFAULT_PALETTE.down);
+  const downBright = parseColor(cs.getPropertyValue("--candle-down-bright"), DEFAULT_PALETTE.downBright);
+  const glow = parseColor(cs.getPropertyValue("--candle-glow"), DEFAULT_PALETTE.glow);
   return { up, upBright, down, downBright, glow };
 }
 
@@ -312,18 +303,18 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
     const bodyGrad = bullish
       ? ctx.createLinearGradient(x, bodyTop + bodyH, x, bodyTop)
       : ctx.createLinearGradient(x, bodyTop, x, bodyTop + bodyH);
-    bodyGrad.addColorStop(0, rgba(mainCol, a * (bullish ? 0.26 : 0.22)));
-    bodyGrad.addColorStop(1, rgba(brightCol, a * (bullish ? 0.72 : 0.58)));
+    bodyGrad.addColorStop(0, rgba(mainCol, a * (bullish ? 0.28 : 0.26)));
+    bodyGrad.addColorStop(1, rgba(brightCol, a * (bullish ? 0.78 : 0.7)));
     ctx.fillStyle = bodyGrad;
     ctx.fillRect(x - bodyWidth * 0.5, bodyTop, bodyWidth, bodyH);
 
     // Specular edge outline
-    ctx.strokeStyle = rgba(bullish ? palette.upBright : palette.downBright, a * (0.68 + c.impulse * 0.25));
-    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = rgba(bullish ? palette.upBright : palette.downBright, a * (0.76 + c.impulse * 0.24));
+    ctx.lineWidth = 0.9;
     ctx.strokeRect(x - bodyWidth * 0.5, bodyTop, bodyWidth, bodyH);
 
     // Bright tip cap on leading edge of candle direction
-    ctx.fillStyle = rgba(palette.glow, a * (0.38 + c.impulse * 0.4));
+    ctx.fillStyle = rgba(palette.glow, a * (0.48 + c.impulse * 0.42));
     ctx.fillRect(x - bodyWidth * 0.5, bullish ? bodyTop : bodyTop + bodyH - 1.5, bodyWidth, 1.5);
 
     fastPts.push({ x, y: closeY });
