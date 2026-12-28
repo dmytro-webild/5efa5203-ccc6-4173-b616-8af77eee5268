@@ -3,6 +3,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { Check, Sparkles } from "lucide-react";
 import BlurReveal from "@/components/kit/BlurReveal";
+import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -69,7 +70,8 @@ const PricingGlassTiers = ({
       aria-label={ariaLabel ?? title}
       className={cn("relative py-[var(--section-space)] text-foreground", className)}
     >
-      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.75rem,3vw,3rem)] overflow-hidden p-[1.5rem] lg:p-10">
+      <SectionCandleBackdrop variant="aura" />
+      <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.75rem,3vw,3rem)] overflow-hidden p-[1.5rem] lg:p-10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_28%,var(--accent)_50%,var(--accent-secondary)_74%,transparent)] opacity-90"

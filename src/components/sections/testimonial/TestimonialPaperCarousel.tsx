@@ -7,6 +7,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import BlurReveal from "@/components/kit/BlurReveal";
 import Media from "@/components/kit/Media";
+import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -69,7 +70,8 @@ const TestimonialPaperCarousel = ({
 
   return (
     <section ref={sectionRef} aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)]", className)}>
-      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,3rem)] overflow-hidden p-[1.5rem] lg:p-10">
+      <SectionCandleBackdrop variant="wave" />
+      <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,3rem)] overflow-hidden p-[1.5rem] lg:p-10">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-80" />
         <div className="flex flex-col gap-4">
           {tag && (

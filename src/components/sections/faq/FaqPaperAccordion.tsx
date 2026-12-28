@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import BlurReveal from "@/components/kit/BlurReveal";
+import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -29,7 +30,8 @@ const FaqPaperAccordion = ({ title = "Questions people ask", items = DEFAULT_ITE
 
   return (
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)]", className)}>
-      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col items-center overflow-hidden p-[1.5rem] lg:p-12">
+      <SectionCandleBackdrop variant="horizon" />
+      <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col items-center overflow-hidden p-[1.5rem] lg:p-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-85" />
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -top-24 h-56 w-[28rem] -translate-x-1/2 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[96px]" />
         <div className="glass-orb mb-5 flex size-10 items-center justify-center text-accent">
