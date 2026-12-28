@@ -63,14 +63,14 @@ const CommunitySection = ({
   className,
 }: CommunitySectionProps) => (
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
-    <div className="kit-card relative mx-auto grid w-[var(--container)] grid-cols-1 gap-8 overflow-hidden p-[1.375rem] lg:grid-cols-12 lg:gap-10 lg:p-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--accent),var(--accent-secondary)_55%,transparent)] opacity-85" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_14%,transparent)] blur-[110px]" />
+    <div className="kit-card relative mx-auto grid w-[var(--container)] grid-cols-1 gap-8 overflow-hidden p-[1.5rem] lg:grid-cols-12 lg:gap-10 lg:p-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_28%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-85" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_20%,transparent)] blur-[110px]" />
 
       <div className="flex flex-col gap-6 lg:col-span-7">
         <div className="flex flex-col gap-4">
           {tag && (
-            <BlurReveal as="p" className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
+            <BlurReveal as="p" className="glass-pill inline-flex w-fit px-3.5 py-1.5 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
               {tag}
             </BlurReveal>
           )}
@@ -82,25 +82,29 @@ const CommunitySection = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           {HIGHLIGHTS.map((item, idx) => {
             const Icon = item.icon;
             return (
               <BlurReveal
                 key={item.title}
                 delay={0.15 + idx * 0.06}
-                className="flex flex-col gap-2.5 border border-border bg-[color-mix(in_srgb,var(--background)_70%,transparent)] p-4"
+                className="h-full"
               >
-                <Icon className="size-4 text-accent" strokeWidth={1.6} aria-hidden="true" />
-                <h3 className="text-[length:var(--text-body)] font-medium leading-[1.3]">{item.title}</h3>
-                <p className="text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">{item.description}</p>
+                <div className="glass-subcard glass-subcard-hover flex h-full flex-col gap-3 rounded-[1.25rem] p-4">
+                  <span className="glass-orb flex size-9 items-center justify-center text-accent">
+                    <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <h3 className="text-[length:var(--text-body)] font-medium leading-[1.3]">{item.title}</h3>
+                  <p className="text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">{item.description}</p>
+                </div>
               </BlurReveal>
             );
           })}
         </div>
 
         <BlurReveal delay={0.25} className="flex flex-col gap-2.5 pt-2 sm:flex-row">
-          <a href={joinHref} className="btn-gradient inline-flex min-h-12 items-center justify-center gap-2.5 px-7 text-[length:var(--text-small)] font-medium">
+          <a href={joinHref} className="btn-gradient inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-7 text-[length:var(--text-small)] font-medium">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0 fill-current">
               <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" />
             </svg>
@@ -114,24 +118,24 @@ const CommunitySection = ({
 
       <BlurReveal
         delay={0.18}
-        className="flex flex-col border border-[color-mix(in_srgb,var(--accent)_35%,var(--border))] bg-[color-mix(in_srgb,var(--deep)_85%,transparent)] lg:col-span-5"
+        className="glass-subcard flex flex-col overflow-hidden rounded-[1.5rem] bg-[linear-gradient(155deg,rgba(255,255,255,0.08),rgba(4,9,22,0.52)_55%,color-mix(in_srgb,var(--accent-secondary)_14%,transparent))] lg:col-span-5"
       >
-        <div className="flex items-center justify-between border-b border-border bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+            <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
             <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-foreground">
               KAIROS Server Preview
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 font-mono text-[length:var(--text-label)] text-muted-foreground">
+          <span className="glass-pill inline-flex items-center gap-1 px-2.5 py-0.5 font-mono text-[length:var(--text-label)] text-muted-foreground">
             <Sparkles className="size-3 text-accent-secondary" aria-hidden="true" />
             Role-Gated
           </span>
         </div>
 
-        <ul className="flex flex-col divide-y divide-border/70">
+        <ul className="flex flex-col divide-y divide-white/[0.08]">
           {CHANNELS.map((channel) => (
-            <li key={channel.name} className="flex items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)]">
+            <li key={channel.name} className="flex items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-white/[0.045]">
               <div className="flex min-w-0 items-start gap-2.5">
                 {channel.locked ? (
                   <Lock className="mt-0.5 size-3.5 shrink-0 text-accent-secondary" aria-hidden="true" />
@@ -145,12 +149,12 @@ const CommunitySection = ({
               </div>
               <span
                 className={cn(
-                  "shrink-0 whitespace-nowrap border px-2 py-0.5 font-mono text-[length:var(--text-label)] uppercase",
+                  "glass-pill shrink-0 whitespace-nowrap px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase",
                   channel.tier === "Premium"
-                    ? "border-accent-secondary/60 text-accent-secondary"
+                    ? "text-accent-secondary"
                     : channel.tier === "Elite"
-                      ? "border-accent/55 text-accent"
-                      : "border-border text-muted-foreground",
+                      ? "text-accent"
+                      : "text-muted-foreground",
                 )}
               >
                 {channel.tier}
@@ -159,7 +163,7 @@ const CommunitySection = ({
           ))}
         </ul>
 
-        <div className="mt-auto border-t border-border bg-[color-mix(in_srgb,var(--foreground)_2%,transparent)] px-5 py-3.5">
+        <div className="mt-auto border-t border-white/10 bg-white/[0.025] px-5 py-3.5">
           <p className="font-mono text-[length:var(--text-label)] text-muted-foreground">
             Representative channel structure. Access unlocks immediately after Whop verification.
           </p>

@@ -94,10 +94,10 @@ function Cell({ value, highlight }: { value: CellValue; highlight?: boolean }) {
     return (
       <span
         className={cn(
-          "inline-flex size-6 items-center justify-center rounded-full border",
+          "glass-orb inline-flex size-6 items-center justify-center rounded-full",
           highlight
-            ? "border-accent-secondary/60 bg-accent-secondary/20 text-foreground"
-            : "border-accent/45 bg-accent/10 text-accent",
+            ? "bg-[color-mix(in_srgb,var(--accent-secondary)_32%,transparent)] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0_14px_-4px_var(--accent-secondary)]"
+            : "bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.34)]",
         )}
       >
         <Check className="size-3.5" strokeWidth={2.2} aria-label="Included" />
@@ -117,13 +117,13 @@ const ComparisonTable = ({
   className,
 }: ComparisonTableProps) => (
   <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
-    <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,2.75rem)] overflow-hidden p-[1.375rem] lg:p-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--accent)_40%,var(--accent-secondary)_70%,transparent)] opacity-75" />
+    <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.5rem,3vw,2.75rem)] overflow-hidden p-[1.5rem] lg:p-10">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-85" />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-4">
           {tag && (
-            <BlurReveal as="p" className="font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
+            <BlurReveal as="p" className="glass-pill inline-flex w-fit px-3.5 py-1.5 font-mono text-[length:var(--text-label)] uppercase tracking-[var(--label-tracking)] text-accent">
               {tag}
             </BlurReveal>
           )}
@@ -136,10 +136,11 @@ const ComparisonTable = ({
         )}
       </div>
 
-      <div className="overflow-x-auto border border-border bg-[color-mix(in_srgb,var(--background)_70%,transparent)]">
-        <table className="w-full min-w-[40rem] border-collapse text-left">
+      <div className="glass-subcard overflow-hidden rounded-[1.375rem]">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] border-collapse text-left">
           <thead>
-            <tr className="border-b border-border bg-[color-mix(in_srgb,var(--background)_88%,transparent)]">
+            <tr className="border-b border-white/10 bg-white/[0.03]">
               <th scope="col" className="w-[40%] p-5 font-mono text-[length:var(--text-label)] font-normal uppercase tracking-[var(--label-tracking)] text-muted-foreground">
                 Included Feature
               </th>
@@ -151,9 +152,9 @@ const ComparisonTable = ({
                 <p className="text-[length:var(--text-h3)] font-light">Elite</p>
                 <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$799/quarter</p>
               </th>
-              <th scope="col" className="relative w-[20%] border-x border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--accent)_16%,transparent),color-mix(in_srgb,var(--accent-secondary)_10%,transparent))] p-5 text-center align-bottom">
-                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),var(--accent-secondary))]" />
-                <p className="mb-1 font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-accent">Flagship</p>
+              <th scope="col" className="relative w-[20%] border-x border-white/15 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--accent)_24%,transparent),color-mix(in_srgb,var(--accent-secondary)_14%,transparent))] p-5 text-center align-bottom">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),rgba(255,255,255,0.8),var(--accent-secondary))]" />
+                <p className="mb-1.5 inline-flex rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">Flagship</p>
                 <p className="text-[length:var(--text-h3)] font-light">Premium</p>
                 <p className="mt-1 font-mono text-[length:var(--text-label)] text-foreground tabular-nums">$999/quarter</p>
               </th>
@@ -162,7 +163,7 @@ const ComparisonTable = ({
           <tbody>
             {groups.map((group) => (
               <Fragment key={group.category}>
-                <tr className="border-b border-border bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)]">
+                <tr className="border-b border-white/[0.08] bg-white/[0.035]">
                   <th
                     colSpan={4}
                     scope="colgroup"
@@ -174,7 +175,7 @@ const ComparisonTable = ({
                 {group.rows.map((row) => (
                   <tr
                     key={`${group.category}-${row.feature}`}
-                    className="border-b border-border/70 transition-colors hover:bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)]"
+                    className="border-b border-white/[0.06] transition-colors hover:bg-white/[0.04]"
                   >
                     <th scope="row" className="px-5 py-3.5 text-[length:var(--text-small)] font-normal text-foreground">
                       {row.feature}
@@ -185,7 +186,7 @@ const ComparisonTable = ({
                     <td className="px-5 py-3.5 text-center">
                       <Cell value={row.elite} />
                     </td>
-                    <td className="border-x border-[color-mix(in_srgb,var(--accent)_35%,var(--border))] bg-[color-mix(in_srgb,var(--accent)_5%,transparent)] px-5 py-3.5 text-center">
+                    <td className="border-x border-white/10 bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] px-5 py-3.5 text-center">
                       <Cell value={row.premium} highlight />
                     </td>
                   </tr>
@@ -194,7 +195,7 @@ const ComparisonTable = ({
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-[color-mix(in_srgb,var(--background)_90%,transparent)]">
+            <tr className="bg-white/[0.03]">
               <td className="p-5 font-mono text-[length:var(--text-label)] uppercase tracking-[0.04em] text-muted-foreground">
                 Managed securely via Whop
               </td>
@@ -208,14 +209,15 @@ const ComparisonTable = ({
                   Elite
                 </a>
               </td>
-              <td className="border-x border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] p-4 text-center">
-                <a href={checkoutHref} className="btn-gradient inline-flex min-h-10 w-full items-center justify-center px-4 text-[length:var(--text-small)] font-medium">
+              <td className="border-x border-white/10 bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] p-4 text-center">
+                <a href={checkoutHref} className="btn-gradient inline-flex min-h-10 w-full items-center justify-center rounded-full px-4 text-[length:var(--text-small)] font-medium">
                   Premium
                 </a>
               </td>
             </tr>
           </tfoot>
         </table>
+        </div>
       </div>
     </div>
   </section>

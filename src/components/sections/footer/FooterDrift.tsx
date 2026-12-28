@@ -23,23 +23,25 @@ export default function FooterDrift({
 }: FooterDriftProps) {
   return (
     <footer aria-label="Footer" className={`relative pb-[var(--gutter)] ${className ?? ""}`}>
-      <div className="kit-card relative mx-auto grid w-[var(--container)] grid-cols-2 gap-8 overflow-hidden p-[1.375rem] lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--accent)_35%,var(--accent-secondary)_65%,transparent)] opacity-70" />
+      <div className="kit-card relative mx-auto grid w-[var(--container)] grid-cols-2 gap-8 overflow-hidden p-[1.5rem] lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:p-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-80" />
         <div className="col-span-2 grid content-start gap-[1.125rem] lg:col-span-1">
           <a href="#home" className="flex items-center gap-2.5 text-[length:var(--text-body)]">
             {logoSrc ? (
               <img src={logoSrc} alt={brand} loading="lazy" decoding="async" className="h-[2rem] w-auto max-w-[14rem] object-contain" />
             ) : (
               <>
-                <svg viewBox="0 0 18 18" aria-hidden="true" className="size-[18px] text-accent">
-                  <g fill="currentColor">
-                    <circle cx="9" cy="2.2" r="1.3" />
-                    <circle cx="15.8" cy="9" r="1.3" />
-                    <circle cx="9" cy="15.8" r="1.3" />
-                    <circle cx="2.2" cy="9" r="1.3" />
-                    <circle cx="9" cy="9" r="1.6" />
-                  </g>
-                </svg>
+                <span className="glass-orb flex size-8 items-center justify-center text-accent">
+                  <svg viewBox="0 0 18 18" aria-hidden="true" className="size-[16px]">
+                    <g fill="currentColor">
+                      <circle cx="9" cy="2.2" r="1.3" />
+                      <circle cx="15.8" cy="9" r="1.3" />
+                      <circle cx="9" cy="15.8" r="1.3" />
+                      <circle cx="2.2" cy="9" r="1.3" />
+                      <circle cx="9" cy="9" r="1.6" />
+                    </g>
+                  </svg>
+                </span>
                 <p className="font-medium tracking-[-0.01em]">{brand}</p>
               </>
             )}
@@ -61,7 +63,7 @@ export default function FooterDrift({
           </div>
         ))}
         {(disclaimer || copyright) && (
-          <div className="col-span-2 flex flex-col gap-3 border-t border-border pt-6 lg:col-span-4">
+          <div className="col-span-2 flex flex-col gap-3 border-t border-white/10 pt-6 lg:col-span-4">
             {disclaimer && (
               <p className="max-w-[60rem] text-[length:var(--text-label)] leading-[1.5] text-muted-foreground/85">
                 {disclaimer}

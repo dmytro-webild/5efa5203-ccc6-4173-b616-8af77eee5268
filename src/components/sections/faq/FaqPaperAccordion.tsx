@@ -29,31 +29,40 @@ const FaqPaperAccordion = ({ title = "Questions people ask", items = DEFAULT_ITE
 
   return (
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)]", className)}>
-      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col items-center overflow-hidden p-[1.375rem] lg:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--accent)_40%,var(--accent-secondary)_65%,transparent)] opacity-75" />
-        <svg viewBox="0 0 22 22" aria-hidden="true" className="mb-[1.125rem] size-[1.125rem] text-accent">
-          <path d={STAR} stroke="currentColor" strokeWidth="1.4" fill="none" />
-        </svg>
+      <div className="kit-card relative mx-auto flex w-[var(--container)] flex-col items-center overflow-hidden p-[1.5rem] lg:p-12">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_75%,transparent)] opacity-85" />
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 -top-24 h-56 w-[28rem] -translate-x-1/2 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[96px]" />
+        <div className="glass-orb mb-5 flex size-10 items-center justify-center text-accent">
+          <svg viewBox="0 0 22 22" aria-hidden="true" className="size-4">
+            <path d={STAR} stroke="currentColor" strokeWidth="1.5" fill="none" />
+          </svg>
+        </div>
         <BlurReveal as="h2" className="max-w-[18ch] text-balance text-center text-[length:var(--text-h2)] font-light">
           {title}
         </BlurReveal>
-        <ul className="mt-[clamp(1.5rem,3vw,3rem)] w-full max-w-[46rem]">
+        <ul className="mt-[clamp(1.75rem,3vw,3rem)] flex w-full max-w-[48rem] flex-col gap-3">
           {items.map((item, i) => {
             const expanded = open === i;
             return (
-              <li key={item.title} className="border-b border-border">
+              <li
+                key={item.title}
+                className={cn(
+                  "glass-subcard overflow-hidden rounded-2xl transition-all duration-300",
+                  expanded && "bg-[linear-gradient(145deg,rgba(255,255,255,0.12),color-mix(in_srgb,var(--accent)_12%,transparent)_50%,rgba(8,14,32,0.44))] shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_12px_32px_-16px_rgba(0,2,10,0.72),0_0_24px_-12px_color-mix(in_srgb,var(--accent)_42%,transparent)]",
+                )}
+              >
                 <button
                   type="button"
                   id={`${id}-q${i}`}
                   aria-expanded={expanded}
                   aria-controls={`${id}-a${i}`}
                   onClick={() => setOpen(expanded ? -1 : i)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-5 py-5 text-left text-[length:var(--text-label)] uppercase tracking-[0.03em] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+                  className="flex w-full cursor-pointer items-center justify-between gap-5 px-5 py-4 text-left text-[length:var(--text-label)] uppercase tracking-[0.03em] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-foreground sm:px-6 sm:py-5"
                 >
                   <p className="text-balance">{item.title}</p>
-                  <div aria-hidden="true" className="relative size-3 flex-none text-accent">
-                    <div className="absolute inset-x-0 top-1/2 h-px bg-current" />
-                    <div className={cn("absolute inset-x-0 top-1/2 h-px bg-current transition-transform duration-[400ms] ease-[var(--ease-out)]", expanded ? "rotate-0" : "rotate-90")} />
+                  <div aria-hidden="true" className="glass-orb relative flex size-7 flex-none items-center justify-center text-accent">
+                    <div className="absolute h-px w-3 bg-current" />
+                    <div className={cn("absolute h-px w-3 bg-current transition-transform duration-[400ms] ease-[var(--ease-out)]", expanded ? "rotate-0" : "rotate-90")} />
                   </div>
                 </button>
                 <div
@@ -62,7 +71,7 @@ const FaqPaperAccordion = ({ title = "Questions people ask", items = DEFAULT_ITE
                   aria-labelledby={`${id}-q${i}`}
                   className={cn("grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out)]", expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
                 >
-                  <p className={cn("max-w-[40rem] overflow-hidden text-[length:var(--text-small)] leading-[1.6] text-muted-foreground", expanded && "pb-5")}>{item.description}</p>
+                  <p className={cn("max-w-[44rem] overflow-hidden px-5 text-[length:var(--text-small)] leading-[1.6] text-muted-foreground sm:px-6", expanded && "pb-5")}>{item.description}</p>
                 </div>
               </li>
             );

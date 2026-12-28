@@ -56,7 +56,7 @@ export default function LoaderParticleCount({ brand = "Drift", label = "Particle
       initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
       animate={{ clipPath: "inset(0% 0% 100% 0%)" }}
       transition={{ duration: 0.9, delay: introDelay, ease: EASE }}
-      className="fixed inset-0 z-[200] bg-background text-foreground"
+      className="fixed inset-0 z-[200] bg-[radial-gradient(ellipse_75%_55%_at_50%_40%,color-mix(in_srgb,var(--accent)_18%,var(--background)),var(--background)_72%)] text-foreground backdrop-blur-2xl"
     >
       <motion.div
         animate={{ opacity: 0, y: -24 }}
@@ -64,22 +64,24 @@ export default function LoaderParticleCount({ brand = "Drift", label = "Particle
         className="mx-auto flex h-full w-[var(--container)] flex-col justify-between py-7"
       >
         <div className="flex items-center gap-2.5 text-[length:var(--text-body)]">
-          <svg viewBox="0 0 18 18" className="size-[18px]">
-            <g fill="currentColor">
-              <circle cx="9" cy="2.2" r="1.3" />
-              <circle cx="15.8" cy="9" r="1.3" />
-              <circle cx="9" cy="15.8" r="1.3" />
-              <circle cx="2.2" cy="9" r="1.3" />
-              <circle cx="9" cy="9" r="1.6" />
-            </g>
-          </svg>
+          <span className="glass-orb flex size-8 items-center justify-center text-accent">
+            <svg viewBox="0 0 18 18" className="size-[16px]">
+              <g fill="currentColor">
+                <circle cx="9" cy="2.2" r="1.3" />
+                <circle cx="15.8" cy="9" r="1.3" />
+                <circle cx="9" cy="15.8" r="1.3" />
+                <circle cx="2.2" cy="9" r="1.3" />
+                <circle cx="9" cy="9" r="1.6" />
+              </g>
+            </svg>
+          </span>
           <p>{brand}</p>
         </div>
-        <div className="grid gap-1.5">
-          <p ref={numRef} className="border-l border-muted-foreground pl-3.5 text-[length:var(--text-display)] font-light tabular-nums leading-none tracking-[-0.035em]">
+        <div className="glass-subcard grid w-fit gap-1.5 rounded-[1.5rem] px-6 py-5">
+          <p ref={numRef} className="border-l border-accent pl-3.5 text-[length:var(--text-display)] font-light tabular-nums leading-none tracking-[-0.035em]">
             0
           </p>
-          <p className="pl-[15px] text-[length:var(--text-small)] text-muted-foreground">{label}</p>
+          <p className="pl-[15px] font-mono text-[length:var(--text-label)] uppercase tracking-[0.06em] text-muted-foreground">{label}</p>
         </div>
       </motion.div>
     </motion.div>
