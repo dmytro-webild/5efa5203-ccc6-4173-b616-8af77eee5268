@@ -22,6 +22,9 @@ type ThemePalette = {
   down: RGB;
   downBright: RGB;
   glow: RGB;
+  nebulaBlue: RGB;
+  nebulaViolet: RGB;
+  nebulaIndigo: RGB;
 };
 
 type CandlePoint = {
@@ -33,12 +36,27 @@ type CandlePoint = {
   impulse: number;
 };
 
+type Star = {
+  nx: number;
+  ny: number;
+  r: number;
+  alpha: number;
+  speed: number;
+  phase: number;
+  depth: number;
+  hue: 0 | 1 | 2;
+  cross: boolean;
+};
+
 const DEFAULT_PALETTE: ThemePalette = {
-  up: { r: 147, g: 51, b: 234 },
-  upBright: { r: 192, g: 132, b: 252 },
-  down: { r: 168, g: 176, b: 188 },
-  downBright: { r: 226, g: 230, b: 236 },
-  glow: { r: 244, g: 245, b: 248 },
+  up: { r: 168, g: 85, b: 247 },
+  upBright: { r: 216, g: 180, b: 254 },
+  down: { r: 125, g: 211, b: 252 },
+  downBright: { r: 224, g: 242, b: 254 },
+  glow: { r: 248, g: 250, b: 252 },
+  nebulaBlue: { r: 30, g: 63, b: 158 },
+  nebulaViolet: { r: 109, g: 40, b: 217 },
+  nebulaIndigo: { r: 49, g: 46, b: 129 },
 };
 
 function parseColor(raw: string, fallback: RGB): RGB {
@@ -78,18 +96,237 @@ function rgba(c: RGB, a: number): string {
 
 function readPalette(el: HTMLElement): ThemePalette {
   const cs = getComputedStyle(el);
-  const up = parseColor(cs.getPropertyValue("--candle-up"), DEFAULT_PALETTE.up);
-  const upBright = parseColor(cs.getPropertyValue("--candle-up-bright"), DEFAULT_PALETTE.upBright);
-  const down = parseColor(cs.getPropertyValue("--candle-down"), DEFAULT_PALETTE.down);
-  const downBright = parseColor(cs.getPropertyValue("--candle-down-bright"), DEFAULT_PALETTE.downBright);
-  const glow = parseColor(cs.getPropertyValue("--candle-glow"), DEFAULT_PALETTE.glow);
-  return { up, upBright, down, downBright, glow };
+  return {
+    up: parseColor(cs.getPropertyValue("--candle-up"), DEFAULT_PALETTE.up),
+    upBright: parseColor(cs.getPropertyValue("--candle-up-bright"), DEFAULT_PALETTE.upBright),
+    down: parseColor(cs.getPropertyValue("--candle-down"), DEFAULT_PALETTE.down),
+    downBright: parseColor(cs.getPropertyValue("--candle-down-bright"), DEFAULT_PALETTE.downBright),
+    glow: parseColor(cs.getPropertyValue("--candle-glow"), DEFAULT_PALETTE.glow),
+    nebulaBlue: parseColor(cs.getPropertyValue("--aurora-1"), DEFAULT_PALETTE.nebulaBlue),
+    nebulaViolet: parseColor(cs.getPropertyValue("--aurora-2"), DEFAULT_PALETTE.nebulaViolet),
+    nebulaIndigo: parseColor(cs.getPropertyValue("--aurora-3"), DEFAULT_PALETTE.nebulaIndigo),
+  };
 }
 
 /** Smooth deterministic hash in [-1, 1] */
 function noise1(x: number): number {
   const s = Math.sin(x * 12.9898 + 78.233) * 43758.5453;
   return (s - Math.floor(s)) * 2 - 1;
+}
+
+function hash01(seed: number): number {
+  const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+  return s - Math.floor(s);
+}
+
+function generateStars(count: number, seedOffset = 0): Star[] {
+  const out: Star[] = [];
+  for (let i = 0; i < count; i++) {
+    const b = i * 7.31 + seedOffset;
+    const h1 = hash01(b + 1.1);
+    const h2 = hash01(b + 2.3);
+    const h3 = hash01(b + 3.7);
+    const h4 = hash01(b + 5.9);
+    const h5 = hash01(b + 8.3);
+    // Concentrate a share of stars gently along a diagonal Milky Way band
+    const inBand = h3 > 0.42;
+    const nx = h1;
+    const bandY = 0.8 - nx * 0.62 + (hash01(b + 11.4) + hash01(b + 13.7) - 1) * 0.32;
+    const ny = inBand ? ((bandY % 1) + 1) % 1 : h2;
+    const isBright = h4 > 0.91;
+    const isCross = h4 > 0.972;
+    const hueRoll = hash01(b + 17.3);
+    const hue: 0 | 1 | 2 = hueRoll < 0.48 ? 0 : hueRoll < 0.78 ? 1 : 2;
+    out.push({
+      nx,
+      ny,
+      r: isCross ? 1.8 + h5 * 0.9 : isBright ? 1.15 + h5 * 0.65 : 0.45 + h5 * 0.75,
+      alpha: isCross ? 0.92 : isBright ? 0.62 + h5 * 0.28 : 0.24 + h5 * 0.46,
+      speed: 0.9 + hash01(b + 19.1) * 2.4,
+      phase: hash01(b + 23.7) * Math.PI * 2,
+      depth: 0.2 + hash01(b + 29.3) * 0.8,
+      hue,
+      cross: isCross,
+    });
+  }
+  return out;
+}
+
+function drawStarfield(
+  ctx: CanvasRenderingContext2D,
+  stars: Star[],
+  w: number,
+  h: number,
+  t: number,
+  scrollY: number,
+  palette: ThemePalette,
+  intensity = 1,
+) {
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    const x = s.nx * w;
+    const rawY = s.ny * h - scrollY * 0.08 * s.depth;
+    const y = ((rawY % h) + h) % h;
+    const twinkle = 0.6 + 0.4 * Math.sin(t * s.speed + s.phase);
+    const a = s.alpha * twinkle * intensity;
+    if (a <= 0.02) continue;
+
+    const col = s.hue === 0 ? palette.glow : s.hue === 1 ? palette.downBright : palette.upBright;
+
+    if (s.cross) {
+      const glowR = s.r * 7;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, glowR);
+      g.addColorStop(0, rgba(palette.glow, a * 0.7));
+      g.addColorStop(0.28, rgba(col, a * 0.34));
+      g.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = rgba(col, a * 0.62);
+      ctx.lineWidth = 0.85;
+      const len = s.r * 4.4;
+      ctx.beginPath();
+      ctx.moveTo(x - len, y);
+      ctx.lineTo(x + len, y);
+      ctx.moveTo(x, y - len * 0.82);
+      ctx.lineTo(x, y + len * 0.82);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = rgba(col, a);
+    ctx.beginPath();
+    ctx.arc(x, y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Faint sweeping diagonal galactic Milky Way band & nebula clouds */
+function drawGalacticNebula(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  t: number,
+  scrollNorm: number,
+  palette: ThemePalette,
+) {
+  ctx.save();
+  // Diagonal Milky Way luminous band
+  ctx.translate(w * 0.5, h * 0.5);
+  ctx.rotate(-0.38 + Math.sin(t * 0.04) * 0.025);
+  const bandH = h * 0.62;
+  const band = ctx.createLinearGradient(0, -bandH * 0.5, 0, bandH * 0.5);
+  band.addColorStop(0, rgba(palette.nebulaIndigo, 0));
+  band.addColorStop(0.32, rgba(palette.nebulaBlue, 0.13));
+  band.addColorStop(0.5, rgba(palette.nebulaViolet, 0.16));
+  band.addColorStop(0.7, rgba(palette.nebulaBlue, 0.09));
+  band.addColorStop(1, rgba(palette.nebulaIndigo, 0));
+  ctx.fillStyle = band;
+  ctx.fillRect(-w, -bandH * 0.5, w * 2, bandH);
+  ctx.restore();
+
+  // Soft drifting nebula pockets that refract through Liquid Glass cards
+  const clouds: Array<{ x: number; y: number; r: number; col: RGB; a: number }> = [
+    {
+      x: w * (0.2 + Math.sin(t * 0.13 + scrollNorm * 2.1) * 0.1),
+      y: h * (0.28 + Math.cos(t * 0.11 + scrollNorm * 1.6) * 0.1),
+      r: w * 0.44,
+      col: palette.nebulaViolet,
+      a: 0.16,
+    },
+    {
+      x: w * (0.78 + Math.cos(t * 0.12 - scrollNorm * 1.9) * 0.1),
+      y: h * (0.58 + Math.sin(t * 0.14 + scrollNorm * 1.7) * 0.1),
+      r: w * 0.48,
+      col: palette.nebulaBlue,
+      a: 0.16,
+    },
+    {
+      x: w * (0.5 + Math.sin(t * 0.09 + 1.4) * 0.16),
+      y: h * (0.76 + Math.cos(t * 0.1 + 0.8) * 0.08),
+      r: w * 0.42,
+      col: palette.nebulaIndigo,
+      a: 0.18,
+    },
+    {
+      x: w * (0.82 - Math.sin(t * 0.08 + scrollNorm * 1.3) * 0.08),
+      y: h * (0.22 + Math.cos(t * 0.09) * 0.08),
+      r: w * 0.34,
+      col: palette.up,
+      a: 0.11,
+    },
+  ];
+
+  for (const c of clouds) {
+    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+    g.addColorStop(0, rgba(c.col, c.a));
+    g.addColorStop(0.55, rgba(c.col, c.a * 0.35));
+    g.addColorStop(1, rgba(c.col, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
+/** Faint celestial constellation trend lines connecting swing highs/lows like star charts */
+function drawConstellationChart(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  t: number,
+  scrollNorm: number,
+  palette: ThemePalette,
+) {
+  const nodes = [
+    { x: 0.04, y: 0.72 },
+    { x: 0.16, y: 0.58 },
+    { x: 0.25, y: 0.64 },
+    { x: 0.39, y: 0.46 },
+    { x: 0.51, y: 0.52 },
+    { x: 0.66, y: 0.31 },
+    { x: 0.77, y: 0.38 },
+    { x: 0.91, y: 0.22 },
+    { x: 0.99, y: 0.27 },
+  ].map((p, idx) => ({
+    x: p.x * w,
+    y: p.y * h + Math.sin(t * 0.35 + idx * 1.2 + scrollNorm * 3.0) * 10 - Math.sin(scrollNorm * 1.5) * 20,
+  }));
+
+  ctx.save();
+  ctx.setLineDash([4, 9]);
+  const lineGrad = ctx.createLinearGradient(0, 0, w, 0);
+  lineGrad.addColorStop(0, rgba(palette.downBright, 0));
+  lineGrad.addColorStop(0.25, rgba(palette.downBright, 0.2));
+  lineGrad.addColorStop(0.6, rgba(palette.upBright, 0.22));
+  lineGrad.addColorStop(0.88, rgba(palette.downBright, 0.18));
+  lineGrad.addColorStop(1, rgba(palette.downBright, 0));
+  ctx.strokeStyle = lineGrad;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(nodes[0].x, nodes[0].y);
+  for (let i = 1; i < nodes.length; i++) ctx.lineTo(nodes[i].x, nodes[i].y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  for (let i = 1; i < nodes.length - 1; i++) {
+    const n = nodes[i];
+    const pulse = 0.65 + 0.35 * Math.sin(t * 1.9 + i * 1.4);
+    const col = i % 2 === 0 ? palette.downBright : palette.upBright;
+    const halo = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 16);
+    halo.addColorStop(0, rgba(palette.glow, 0.48 * pulse));
+    halo.addColorStop(0.4, rgba(col, 0.2 * pulse));
+    halo.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = rgba(palette.glow, 0.72 * pulse);
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 /** Multi-harmonic organic market price wave that visibly rallies up AND drops down */
@@ -186,7 +423,7 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
   const spanW = endX - startX;
   const count = Math.ceil(spanW / spacing) + 4;
   const shift = ((time * scrollRate) % spacing + spacing) % spacing;
-  const scrollIndex = time * scrollRate / spacing;
+  const scrollIndex = (time * scrollRate) / spacing;
 
   ctx.save();
   if (angleRad !== 0) {
@@ -228,7 +465,6 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
     if (highY < minHighY) minHighY = highY;
     if (lowY > maxLowY) maxLowY = lowY;
 
-    // Edge fade for silky horizontal entrances/exits
     const rel = (x - startX) / Math.max(1, spanW);
     const edgeFade = Math.min(1, rel * 6) * Math.min(1, (1 - rel) * 6);
     const a = opacity * Math.max(0, edgeFade);
@@ -257,7 +493,6 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
       }
     }
 
-    // Optional mirrored reflection for horizon mode
     if (mirrorY !== null) {
       const mTop = mirrorY + (mirrorY - (bodyTop + bodyH));
       const mHigh = mirrorY + (mirrorY - lowY);
@@ -272,17 +507,15 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
       ctx.fillRect(x - bodyWidth * 0.5, mTop, bodyWidth, bodyH);
     }
 
-    // Volume light pillars
     if (drawVolume && volumeBaseY !== undefined) {
       const vh = c.vol * volumeMaxH;
       const vGrad = ctx.createLinearGradient(x, volumeBaseY, x, volumeBaseY - vh);
       vGrad.addColorStop(0, rgba(mainCol, a * 0.04));
-      vGrad.addColorStop(1, rgba(brightCol, a * 0.28));
+      vGrad.addColorStop(1, rgba(brightCol, a * 0.3));
       ctx.fillStyle = vGrad;
       ctx.fillRect(x - bodyWidth * 0.42, volumeBaseY - vh, bodyWidth * 0.84, vh);
     }
 
-    // Wick line with crisp tip highlight
     ctx.strokeStyle = rgba(brightCol, a * (0.58 + c.impulse * 0.35));
     ctx.lineWidth = Math.max(1, bodyWidth * 0.12);
     ctx.beginPath();
@@ -290,31 +523,27 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
     ctx.lineTo(x, lowY);
     ctx.stroke();
 
-    // Soft outer halo behind displacement candles
     if (c.impulse > 0.25) {
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-      ctx.fillStyle = rgba(brightCol, a * c.impulse * 0.22);
+      ctx.fillStyle = rgba(brightCol, a * c.impulse * 0.24);
       ctx.fillRect(x - bodyWidth * 0.9, bodyTop - 3, bodyWidth * 1.8, bodyH + 6);
       ctx.restore();
     }
 
-    // Candlestick body (luminous translucent liquid glass fill)
     const bodyGrad = bullish
       ? ctx.createLinearGradient(x, bodyTop + bodyH, x, bodyTop)
       : ctx.createLinearGradient(x, bodyTop, x, bodyTop + bodyH);
-    bodyGrad.addColorStop(0, rgba(mainCol, a * (bullish ? 0.28 : 0.26)));
-    bodyGrad.addColorStop(1, rgba(brightCol, a * (bullish ? 0.78 : 0.7)));
+    bodyGrad.addColorStop(0, rgba(mainCol, a * (bullish ? 0.3 : 0.26)));
+    bodyGrad.addColorStop(1, rgba(brightCol, a * (bullish ? 0.8 : 0.72)));
     ctx.fillStyle = bodyGrad;
     ctx.fillRect(x - bodyWidth * 0.5, bodyTop, bodyWidth, bodyH);
 
-    // Specular edge outline
     ctx.strokeStyle = rgba(bullish ? palette.upBright : palette.downBright, a * (0.76 + c.impulse * 0.24));
     ctx.lineWidth = 0.9;
     ctx.strokeRect(x - bodyWidth * 0.5, bodyTop, bodyWidth, bodyH);
 
-    // Bright tip cap on leading edge of candle direction
-    ctx.fillStyle = rgba(palette.glow, a * (0.48 + c.impulse * 0.42));
+    ctx.fillStyle = rgba(palette.glow, a * (0.52 + c.impulse * 0.42));
     ctx.fillRect(x - bodyWidth * 0.5, bullish ? bodyTop : bodyTop + bodyH - 1.5, bodyWidth, 1.5);
 
     fastPts.push({ x, y: closeY });
@@ -328,12 +557,11 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
     }
   }
 
-  // Optional liquidity threshold sweep line
   if (drawLiquidityLine && Number.isFinite(minHighY)) {
     const sweepY = minHighY + (maxLowY - minHighY) * 0.22;
     const sweepGrad = ctx.createLinearGradient(startX, sweepY, endX, sweepY);
     sweepGrad.addColorStop(0, rgba(palette.upBright, 0));
-    sweepGrad.addColorStop(0.25, rgba(palette.upBright, opacity * 0.32));
+    sweepGrad.addColorStop(0.25, rgba(palette.upBright, opacity * 0.34));
     sweepGrad.addColorStop(0.75, rgba(palette.downBright, opacity * 0.36));
     sweepGrad.addColorStop(1, rgba(palette.downBright, 0));
     ctx.save();
@@ -347,7 +575,6 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
     ctx.restore();
   }
 
-  // Smooth EMA ribbons with traveling pulse glow
   if (drawEma && fastPts.length > 2) {
     const drawCurve = (pts: { x: number; y: number }[], colorA: RGB, colorB: RGB, width: number, alpha: number) => {
       const grad = ctx.createLinearGradient(startX, 0, endX, 0);
@@ -371,15 +598,14 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
       ctx.stroke();
     };
 
-    drawCurve(slowPts, palette.down, palette.up, 1.35, opacity * 0.42);
-    drawCurve(fastPts, palette.upBright, palette.downBright, 2.1, opacity * 0.78);
+    drawCurve(slowPts, palette.down, palette.up, 1.35, opacity * 0.44);
+    drawCurve(fastPts, palette.upBright, palette.downBright, 2.15, opacity * 0.8);
 
-    // Traveling light pulse riding the fast EMA line
     const pulseNorm = (time * 0.16 + seed * 0.31) % 1;
     const pIdx = Math.min(fastPts.length - 1, Math.max(0, Math.floor(pulseNorm * (fastPts.length - 1))));
     const pp = fastPts[pIdx];
     const pGrad = ctx.createRadialGradient(pp.x, pp.y, 0, pp.x, pp.y, 46);
-    pGrad.addColorStop(0, rgba(palette.glow, opacity * 0.9));
+    pGrad.addColorStop(0, rgba(palette.glow, opacity * 0.92));
     pGrad.addColorStop(0.3, rgba(palette.upBright, opacity * 0.45));
     pGrad.addColorStop(1, rgba(palette.up, 0));
     ctx.save();
@@ -391,13 +617,12 @@ function drawCandleStream(ctx: CanvasRenderingContext2D, opts: StreamOptions) {
     ctx.restore();
   }
 
-  // Live pulsing beacon on the current candle
   if (drawLiveBeacon && lastCandleX > 0) {
     const col = lastCandleBull ? palette.upBright : palette.downBright;
     const pulse = (Math.sin(time * 3.1) + 1) * 0.5;
     const ringR = 10 + pulse * 18;
     const halo = ctx.createRadialGradient(lastCandleX, lastCandleY, 0, lastCandleX, lastCandleY, 54);
-    halo.addColorStop(0, rgba(palette.glow, opacity * 0.85));
+    halo.addColorStop(0, rgba(palette.glow, opacity * 0.88));
     halo.addColorStop(0.28, rgba(col, opacity * 0.42));
     halo.addColorStop(1, rgba(col, 0));
     ctx.save();
@@ -458,9 +683,10 @@ function drawSubtleGrid(
 }
 
 /**
- * Full-page fixed ambient backend light show featuring multi-depth
- * animated candlestick streams with rising/falling volumetric light beams.
- * Sits right behind every Liquid Glass panel so light continuously refracts through the site.
+ * Full-page fixed galaxy + integrated financial charts backdrop.
+ * Blends twinkling deep-space stars, sweeping Milky Way nebula clouds,
+ * constellation trend lines, and multi-depth glowing candlestick streams
+ * behind every Liquid Glass panel.
  */
 export function CandlestickLightShow({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -473,6 +699,7 @@ export function CandlestickLightShow({ className }: { className?: string }) {
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = !matchMedia("(min-width: 880px)").matches;
+    const stars = generateStars(small ? 130 : 240, 11.4);
     let palette = readPalette(canvas);
 
     const observer = new MutationObserver(() => {
@@ -501,27 +728,21 @@ export function CandlestickLightShow({ className }: { className?: string }) {
       const scrollNorm = scrollY * 0.00045;
       ctx.clearRect(0, 0, w, h);
 
-      // Gentle ambient diagonal light wash shifting on scroll
-      const washX1 = w * (0.22 + Math.sin(t * 0.18 + scrollNorm * 2.2) * 0.14);
-      const washY1 = h * (0.32 + Math.cos(t * 0.14 + scrollNorm * 1.4) * 0.12);
-      const washX2 = w * (0.78 + Math.cos(t * 0.15 - scrollNorm * 2.0) * 0.12);
-      const washY2 = h * (0.68 + Math.sin(t * 0.17 + scrollNorm * 1.8) * 0.12);
+      // 1. Galactic Milky Way band & drifting deep-space nebula clouds
+      drawGalacticNebula(ctx, w, h, t, scrollNorm, palette);
 
-      const g1 = ctx.createRadialGradient(washX1, washY1, 0, washX1, washY1, w * 0.48);
-      g1.addColorStop(0, rgba(palette.up, 0.12));
-      g1.addColorStop(1, rgba(palette.up, 0));
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, w, h);
+      // 2. Crisp multi-depth twinkling starfield with scroll parallax
+      drawStarfield(ctx, stars, w, h, t, scrollY, palette, 1);
 
-      const g2 = ctx.createRadialGradient(washX2, washY2, 0, washX2, washY2, w * 0.46);
-      g2.addColorStop(0, rgba(palette.down, 0.11));
-      g2.addColorStop(1, rgba(palette.down, 0));
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, w, h);
+      // 3. Faint celestial constellation trend line weaving through stars
+      drawConstellationChart(ctx, w, h, t, scrollNorm, palette);
 
-      // Upper distant opposing candlestick tape (slower, wider parallax)
+      // 4. Faint coordinate grid lines anchored gently across viewport
+      drawSubtleGrid(ctx, w, h, palette, 0.032, scrollY * 0.06 + t * 5);
+
+      // 5. Upper distant opposing candlestick tape (slower, wider parallax)
       drawCandleStream(ctx, {
-        centerY: h * 0.24 - Math.sin(scrollNorm * 2.4) * 36,
+        centerY: h * 0.24 - Math.sin(scrollNorm * 2.4) * 34,
         ampY: h * 0.11,
         spacing: small ? 30 : 38,
         bodyWidth: small ? 9 : 12,
@@ -532,15 +753,15 @@ export function CandlestickLightShow({ className }: { className?: string }) {
         seed: 2.3,
         trend: 0,
         volatility: 0.9,
-        opacity: 0.22,
-        beamStrength: 0.95,
+        opacity: 0.24,
+        beamStrength: 1.0,
         drawEma: true,
         palette,
       });
 
-      // Lower mid-ground prominent candlestick light show
+      // 6. Lower mid-ground prominent candlestick light show integrated with live beacon
       drawCandleStream(ctx, {
-        centerY: h * 0.64 + Math.sin(scrollNorm * 3.1) * 32,
+        centerY: h * 0.64 + Math.sin(scrollNorm * 3.1) * 30,
         ampY: h * 0.16,
         spacing: small ? 28 : 34,
         bodyWidth: small ? 10 : 13,
@@ -551,16 +772,17 @@ export function CandlestickLightShow({ className }: { className?: string }) {
         seed: 7.4,
         trend: 0,
         volatility: 1.05,
-        opacity: 0.34,
-        beamStrength: 1.2,
+        opacity: 0.36,
+        beamStrength: 1.25,
         drawEma: true,
         drawLiquidityLine: true,
+        drawLiveBeacon: true,
         palette,
       });
 
-      // Deep subtle background candlestick horizon
+      // 7. Deep subtle background candlestick & volume horizon
       drawCandleStream(ctx, {
-        centerY: h * 0.85,
+        centerY: h * 0.86,
         ampY: h * 0.09,
         spacing: small ? 22 : 26,
         bodyWidth: small ? 6 : 8,
@@ -571,9 +793,12 @@ export function CandlestickLightShow({ className }: { className?: string }) {
         seed: 12.1,
         trend: 0,
         volatility: 0.85,
-        opacity: 0.16,
-        beamStrength: 0.7,
+        opacity: 0.18,
+        beamStrength: 0.72,
         drawEma: false,
+        drawVolume: true,
+        volumeBaseY: h * 0.99,
+        volumeMaxH: h * 0.09,
         palette,
       });
     };
@@ -619,8 +844,8 @@ export function CandlestickLightShow({ className }: { className?: string }) {
 }
 
 /**
- * Curated section-level animated candlestick light show that glows behind
- * and around individual Liquid Glass sections. Automatically pauses off-screen.
+ * Curated section-level animated candlestick & cosmic stardust light show
+ * glowing behind and around individual Liquid Glass sections.
  */
 export function SectionCandleBackdrop({
   variant = "wave",
@@ -641,6 +866,7 @@ export function SectionCandleBackdrop({
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = !matchMedia("(min-width: 880px)").matches;
+    const localStars = generateStars(small ? 36 : 64, variant.length * 13.7 + 4.2);
     let palette = readPalette(canvas);
 
     const observer = new MutationObserver(() => {
@@ -667,8 +893,10 @@ export function SectionCandleBackdrop({
     const draw = (t: number) => {
       ctx.clearRect(0, 0, w, h);
 
+      // Gentle ambient stardust drifting inside every section's chart zone
+      drawStarfield(ctx, localStars, w, h, t, 0, palette, 0.72);
+
       if (variant === "hero") {
-        // Radiant hero light blooms behind the chart
         const b1 = ctx.createRadialGradient(w * 0.72, h * 0.36, 0, w * 0.72, h * 0.36, Math.max(w, h) * 0.42);
         b1.addColorStop(0, rgba(palette.up, 0.24));
         b1.addColorStop(1, rgba(palette.up, 0));
@@ -683,7 +911,6 @@ export function SectionCandleBackdrop({
 
         drawSubtleGrid(ctx, w, h, palette, 0.06, t * 14);
 
-        // Background opposing minor candle tape
         drawCandleStream(ctx, {
           centerY: h * 0.44,
           ampY: h * 0.14,
@@ -702,7 +929,6 @@ export function SectionCandleBackdrop({
           palette,
         });
 
-        // Foreground flagship hero candlesticks oscillating decisively up & down
         drawCandleStream(ctx, {
           centerY: h * 0.52,
           ampY: h * 0.24,
@@ -730,8 +956,8 @@ export function SectionCandleBackdrop({
 
       if (variant === "spotlight") {
         const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, w * 0.48);
-        g.addColorStop(0, rgba(palette.up, 0.18));
-        g.addColorStop(0.55, rgba(palette.down, 0.12));
+        g.addColorStop(0, rgba(palette.up, 0.2));
+        g.addColorStop(0.55, rgba(palette.down, 0.14));
         g.addColorStop(1, rgba(palette.down, 0));
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
@@ -827,13 +1053,13 @@ export function SectionCandleBackdrop({
 
       if (variant === "aura") {
         const lGlow = ctx.createRadialGradient(w * 0.2, h * 0.45, 0, w * 0.2, h * 0.45, w * 0.36);
-        lGlow.addColorStop(0, rgba(palette.up, 0.22));
+        lGlow.addColorStop(0, rgba(palette.up, 0.24));
         lGlow.addColorStop(1, rgba(palette.up, 0));
         ctx.fillStyle = lGlow;
         ctx.fillRect(0, 0, w, h);
 
         const rGlow = ctx.createRadialGradient(w * 0.82, h * 0.55, 0, w * 0.82, h * 0.55, w * 0.38);
-        rGlow.addColorStop(0, rgba(palette.down, 0.24));
+        rGlow.addColorStop(0, rgba(palette.down, 0.22));
         rGlow.addColorStop(1, rgba(palette.down, 0));
         ctx.fillStyle = rGlow;
         ctx.fillRect(0, 0, w, h);
@@ -924,13 +1150,13 @@ export function SectionCandleBackdrop({
 
       if (variant === "horizon") {
         const hg = ctx.createLinearGradient(0, h * 0.5, 0, h * 0.5 - h * 0.32);
-        hg.addColorStop(0, rgba(palette.up, 0.18));
+        hg.addColorStop(0, rgba(palette.up, 0.2));
         hg.addColorStop(1, rgba(palette.up, 0));
         ctx.fillStyle = hg;
         ctx.fillRect(0, 0, w, h * 0.5);
 
         const hg2 = ctx.createLinearGradient(0, h * 0.5, 0, h * 0.5 + h * 0.32);
-        hg2.addColorStop(0, rgba(palette.down, 0.16));
+        hg2.addColorStop(0, rgba(palette.down, 0.18));
         hg2.addColorStop(1, rgba(palette.down, 0));
         ctx.fillStyle = hg2;
         ctx.fillRect(0, h * 0.5, w, h * 0.5);
@@ -1001,7 +1227,6 @@ export function SectionCandleBackdrop({
         return;
       }
 
-      // Default "wave"
       drawCandleStream(ctx, {
         centerY: h * 0.52,
         ampY: h * 0.2,
@@ -1063,7 +1288,6 @@ export function SectionCandleBackdrop({
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Paint an immediate frame so content looks rich on initial load
     draw(0.4);
 
     return () => {

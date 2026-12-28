@@ -50,19 +50,19 @@
     0 12px 32px -12px rgba(32, 86, 196, 0.34),
     0 0 42px -18px rgba(139, 92, 246, 0.26);
 
-  --particle-a: #7cb9ff;
-  --particle-b: #1e6dff;
-  --particle-c: #7c5cff;
-  --particle-d: #3b82f6;
-  --aurora-1: #2451a8;
-  --aurora-2: #6638c7;
-  --aurora-3: #0a4aa6;
+  --particle-a: #8fd3ff;
+  --particle-b: #3b82f6;
+  --particle-c: #a855f7;
+  --particle-d: #6366f1;
+  --aurora-1: #1e3f9e;
+  --aurora-2: #6d28d9;
+  --aurora-3: #312e81;
 
-  --candle-up: #9333ea;
-  --candle-up-bright: #c084fc;
-  --candle-down: #a8b0bc;
-  --candle-down-bright: #e2e6ec;
-  --candle-glow: #f4f5f8;
+  --candle-up: #a855f7;
+  --candle-up-bright: #d8b4fe;
+  --candle-down: #7dd3fc;
+  --candle-down-bright: #e0f2fe;
+  --candle-glow: #f8fafc;
 
   --font-heading: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -160,9 +160,10 @@
     margin: 0;
     background-color: var(--background);
     background-image:
-      radial-gradient(ellipse 80% 45% at 15% 18%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
-      radial-gradient(ellipse 70% 40% at 85% 46%, color-mix(in srgb, var(--accent-secondary) 14%, transparent), transparent 65%),
-      radial-gradient(ellipse 75% 45% at 30% 78%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%);
+      radial-gradient(ellipse 85% 48% at 18% 16%, color-mix(in srgb, var(--aurora-1) 24%, transparent), transparent 64%),
+      radial-gradient(ellipse 75% 46% at 84% 42%, color-mix(in srgb, var(--aurora-2) 22%, transparent), transparent 64%),
+      radial-gradient(ellipse 68% 44% at 48% 68%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
+      radial-gradient(ellipse 78% 46% at 24% 86%, color-mix(in srgb, var(--aurora-3) 26%, transparent), transparent 66%);
     background-attachment: fixed;
     color: var(--foreground);
     font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
