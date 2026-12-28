@@ -55,6 +55,12 @@
   --aurora-2: #6638c7;
   --aurora-3: #0a4aa6;
 
+  --candle-up: #9333ea;
+  --candle-up-bright: #c084fc;
+  --candle-down: #a8b0bc;
+  --candle-down-bright: #e2e6ec;
+  --candle-glow: #f4f5f8;
+
   --font-heading: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-label: "Geist Mono", ui-monospace, Menlo, monospace;
