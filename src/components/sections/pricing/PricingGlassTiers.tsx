@@ -74,7 +74,7 @@ const PricingGlassTiers = ({
       <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-[clamp(1.75rem,3vw,3rem)] overflow-hidden p-[1.5rem] lg:p-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_28%,var(--accent)_50%,var(--accent-secondary)_74%,transparent)] opacity-90"
+          className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_28%,var(--accent)_50%,var(--accent-secondary)_74%,transparent)] opacity-95"
         />
         <div
           aria-hidden="true"
@@ -205,17 +205,17 @@ const PricingGlassTiers = ({
                     </p>
                   )}
                 </div>
-                <p className="shrink-0 whitespace-nowrap rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
+                <p className="glass-pill shrink-0 whitespace-nowrap px-2.5 py-1 font-mono text-[length:var(--text-label)] text-muted-foreground">
                   {`[ ${pad(index + 1)} ]`}
                 </p>
               </div>
 
               {item.price && (
                 <div className={cn(
-                  "flex flex-col gap-1.5 rounded-2xl bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]",
+                  "flex flex-col gap-1.5 rounded-2xl bg-[linear-gradient(145deg,rgba(255,255,255,0.12),rgba(175,215,255,0.04)_48%,rgba(6,12,28,0.28))] p-4 backdrop-blur-xl",
                   item.highlighted
-                    ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_2px_0_0_var(--accent)]"
-                    : "shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_2px_0_0_rgba(200,220,255,0.3)]",
+                    ? "shadow-[inset_0_1.5px_0_rgba(255,255,255,0.52),inset_2px_0_0_var(--accent),inset_0_-1px_0_rgba(139,92,246,0.34)]"
+                    : "shadow-[inset_0_1.25px_0_rgba(255,255,255,0.36),inset_2px_0_0_rgba(200,224,255,0.42),inset_0_-1px_0_rgba(139,92,246,0.22)]",
                 )}>
                   <div className="flex items-baseline gap-2">
                     <p className="whitespace-nowrap text-[length:var(--text-h2)] font-light leading-[1] tracking-[-0.035em] tabular-nums">
@@ -290,7 +290,7 @@ const PricingGlassTiers = ({
         {discord && (
           <BlurReveal
             delay={0.2}
-            className="glass-subcard relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-[1.5rem] bg-[linear-gradient(125deg,color-mix(in_srgb,var(--accent)_16%,transparent),color-mix(in_srgb,var(--accent-secondary)_14%,transparent))] p-[1.5rem] lg:flex-row lg:items-center lg:p-8"
+            className="glass-subcard relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-[1.5rem] bg-[radial-gradient(120%_75%_at_12%_0%,rgba(255,255,255,0.22),transparent_56%),linear-gradient(125deg,color-mix(in_srgb,var(--accent)_24%,transparent),rgba(8,15,34,0.26)_52%,color-mix(in_srgb,var(--accent-secondary)_24%,transparent))] p-[1.5rem] lg:flex-row lg:items-center lg:p-8"
           >
             <div className="flex flex-col gap-2">
               {discord.label && (

@@ -39,13 +39,16 @@
   --input: rgba(200, 220, 255, 0.14);
   --ring: var(--accent);
 
-  --glass-bg: rgba(9, 16, 34, 0.44);
-  --glass-bg-strong: rgba(8, 14, 30, 0.62);
-  --glass-bg-subtle: rgba(16, 26, 52, 0.30);
-  --glass-specular-strong: rgba(255, 255, 255, 0.36);
-  --glass-specular: rgba(215, 232, 255, 0.20);
-  --glass-specular-soft: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 24px 64px -24px rgba(0, 3, 12, 0.78), 0 8px 24px -12px rgba(20, 60, 140, 0.22);
+  --glass-bg: rgba(8, 15, 34, 0.28);
+  --glass-bg-strong: rgba(7, 13, 30, 0.42);
+  --glass-bg-subtle: rgba(16, 28, 58, 0.22);
+  --glass-specular-strong: rgba(255, 255, 255, 0.56);
+  --glass-specular: rgba(215, 232, 255, 0.32);
+  --glass-specular-soft: rgba(255, 255, 255, 0.14);
+  --glass-shadow:
+    0 28px 76px -22px rgba(0, 3, 14, 0.86),
+    0 12px 32px -12px rgba(32, 86, 196, 0.34),
+    0 0 42px -18px rgba(139, 92, 246, 0.26);
 
   --particle-a: #7cb9ff;
   --particle-b: #1e6dff;
@@ -234,36 +237,47 @@
   }
 
   .btn-secondary {
-    background: linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.11) 0%,
-      rgba(160, 195, 255, 0.05) 55%,
-      rgba(10, 18, 38, 0.36) 100%
-    );
+    background:
+      radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.24) 0%, transparent 55%),
+      linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(160, 200, 255, 0.08) 48%,
+        rgba(10, 18, 38, 0.28) 78%,
+        rgba(139, 92, 246, 0.14) 100%
+      );
     color: var(--foreground);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.30),
-      inset 0 -1px 0 rgba(139, 92, 246, 0.18),
-      inset 0 0 18px -6px rgba(255, 255, 255, 0.08),
-      0 8px 24px -12px rgba(0, 3, 12, 0.65);
-    backdrop-filter: blur(22px) saturate(185%);
-    -webkit-backdrop-filter: blur(22px) saturate(185%);
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+      inset 1px 0 0 rgba(255, 255, 255, 0.24),
+      inset -1px 0 0 rgba(124, 185, 255, 0.22),
+      inset 0 -1.5px 0 rgba(139, 92, 246, 0.34),
+      inset 0 0 24px -6px rgba(210, 232, 255, 0.18),
+      0 10px 28px -10px rgba(0, 3, 14, 0.78),
+      0 0 20px -10px color-mix(in srgb, var(--accent) 34%, transparent);
+    backdrop-filter: blur(30px) saturate(225%) brightness(1.12);
+    -webkit-backdrop-filter: blur(30px) saturate(225%) brightness(1.12);
   }
 
   .btn-secondary:hover,
   .btn-secondary:focus-visible {
-    background: linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      color-mix(in srgb, var(--accent) 18%, transparent) 60%,
-      rgba(14, 24, 52, 0.44) 100%
-    );
+    background:
+      radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 55%),
+      linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        color-mix(in srgb, var(--accent) 24%, transparent) 56%,
+        rgba(14, 24, 52, 0.34) 100%
+      );
     color: var(--foreground);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.46),
-      inset 0 -1px 0 color-mix(in srgb, var(--accent) 45%, transparent),
-      inset 0 0 22px -6px color-mix(in srgb, var(--accent) 24%, transparent),
-      0 10px 30px -10px color-mix(in srgb, var(--accent) 45%, transparent);
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+      inset 1px 0 0 rgba(255, 255, 255, 0.34),
+      inset -1px 0 0 rgba(124, 185, 255, 0.36),
+      inset 0 -1.5px 0 color-mix(in srgb, var(--accent) 62%, transparent),
+      inset 0 0 28px -6px color-mix(in srgb, var(--accent) 34%, transparent),
+      0 14px 36px -8px color-mix(in srgb, var(--accent) 56%, transparent),
+      0 0 24px -8px color-mix(in srgb, var(--accent-secondary) 44%, transparent);
     transform: translateY(-1px);
     outline: none;
   }
@@ -314,25 +328,30 @@
   .kit-card {
     position: relative;
     background:
+      radial-gradient(125% 70% at 12% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(195, 224, 255, 0.08) 28%, transparent 56%),
+      radial-gradient(95% 75% at 92% 100%, rgba(139, 92, 246, 0.20) 0%, transparent 58%),
+      radial-gradient(85% 65% at 8% 100%, rgba(47, 124, 255, 0.16) 0%, transparent 60%),
       linear-gradient(
         138deg,
-        rgba(255, 255, 255, 0.11) 0%,
-        rgba(175, 210, 255, 0.04) 24%,
-        rgba(8, 14, 30, 0.34) 52%,
-        rgba(47, 124, 255, 0.06) 80%,
-        rgba(139, 92, 246, 0.09) 100%
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(175, 210, 255, 0.07) 24%,
+        rgba(8, 15, 34, 0.22) 52%,
+        rgba(47, 124, 255, 0.10) 78%,
+        rgba(139, 92, 246, 0.14) 100%
       ),
       var(--glass-bg);
     color: var(--foreground);
     border: 0;
     border-radius: var(--radius-card);
-    backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
-    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
+    backdrop-filter: blur(40px) saturate(235%) brightness(1.14) contrast(1.06);
+    -webkit-backdrop-filter: blur(40px) saturate(235%) brightness(1.14) contrast(1.06);
     box-shadow:
-      inset 0 1.25px 0 0 rgba(255, 255, 255, 0.28),
-      inset 1px 0 0 0 rgba(255, 255, 255, 0.10),
-      inset 0 -1px 0 0 rgba(139, 92, 246, 0.16),
-      inset 0 0 42px -18px rgba(170, 210, 255, 0.18),
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.50),
+      inset 0 16px 34px -20px rgba(255, 255, 255, 0.28),
+      inset 1.25px 0 0 0 rgba(255, 255, 255, 0.22),
+      inset -1px 0 0 0 rgba(124, 185, 255, 0.22),
+      inset 0 -1.5px 0 0 rgba(139, 92, 246, 0.34),
+      inset 0 0 64px -16px rgba(175, 215, 255, 0.28),
       var(--glass-shadow);
     transition:
       box-shadow var(--dur-fast) var(--ease-out),
@@ -344,15 +363,15 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
+    padding: 1.25px;
     pointer-events: none;
     background: linear-gradient(
-      142deg,
-      rgba(255, 255, 255, 0.38) 0%,
-      rgba(195, 222, 255, 0.18) 26%,
-      rgba(255, 255, 255, 0.04) 50%,
-      rgba(139, 92, 246, 0.22) 78%,
-      rgba(47, 124, 255, 0.36) 100%
+      140deg,
+      rgba(255, 255, 255, 0.68) 0%,
+      rgba(195, 224, 255, 0.34) 24%,
+      rgba(255, 255, 255, 0.08) 48%,
+      rgba(139, 92, 246, 0.42) 76%,
+      rgba(47, 124, 255, 0.62) 100%
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -363,22 +382,25 @@
 
   .kit-card-hover:hover {
     box-shadow:
-      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.42),
-      inset 1px 0 0 0 rgba(255, 255, 255, 0.16),
-      inset 0 -1px 0 0 color-mix(in srgb, var(--accent) 40%, transparent),
-      inset 0 0 48px -16px color-mix(in srgb, var(--accent) 28%, transparent),
-      0 28px 72px -22px rgba(0, 3, 14, 0.85),
-      0 0 38px -14px color-mix(in srgb, var(--accent) 52%, transparent);
+      inset 0 2px 0 0 rgba(255, 255, 255, 0.68),
+      inset 0 18px 38px -18px rgba(255, 255, 255, 0.36),
+      inset 1.5px 0 0 0 rgba(255, 255, 255, 0.32),
+      inset -1.25px 0 0 0 rgba(124, 185, 255, 0.34),
+      inset 0 -1.5px 0 0 color-mix(in srgb, var(--accent) 58%, transparent),
+      inset 0 0 72px -14px color-mix(in srgb, var(--accent) 40%, transparent),
+      0 32px 84px -20px rgba(0, 3, 14, 0.90),
+      0 0 52px -12px color-mix(in srgb, var(--accent) 68%, transparent),
+      0 0 42px -16px color-mix(in srgb, var(--accent-secondary) 46%, transparent);
   }
 
   .kit-card-hover:hover::before {
     background: linear-gradient(
-      142deg,
-      rgba(255, 255, 255, 0.56) 0%,
-      rgba(124, 185, 255, 0.36) 30%,
-      rgba(255, 255, 255, 0.08) 52%,
-      rgba(139, 92, 246, 0.42) 78%,
-      rgba(47, 124, 255, 0.58) 100%
+      140deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(124, 185, 255, 0.56) 28%,
+      rgba(255, 255, 255, 0.14) 50%,
+      rgba(139, 92, 246, 0.62) 76%,
+      rgba(47, 124, 255, 0.82) 100%
     );
   }
 
@@ -387,23 +409,28 @@
     position: relative;
     border-radius: calc(var(--radius-card) - 0.25rem);
     background:
+      radial-gradient(125% 75% at 14% 0%, rgba(255, 255, 255, 0.15) 0%, color-mix(in srgb, var(--accent) 18%, transparent) 30%, transparent 58%),
+      radial-gradient(100% 80% at 90% 100%, color-mix(in srgb, var(--accent-secondary) 28%, transparent) 0%, transparent 62%),
       linear-gradient(
         142deg,
-        rgba(255, 255, 255, 0.18) 0%,
-        color-mix(in srgb, var(--accent) 20%, transparent) 28%,
-        rgba(10, 18, 42, 0.42) 56%,
-        color-mix(in srgb, var(--accent-secondary) 22%, transparent) 100%
-      );
-    backdrop-filter: blur(32px) saturate(200%) brightness(1.08);
-    -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(1.08);
+        rgba(255, 255, 255, 0.10) 0%,
+        color-mix(in srgb, var(--accent) 18%, transparent) 28%,
+        rgba(6, 11, 28, 0.56) 54%,
+        color-mix(in srgb, var(--accent-secondary) 24%, transparent) 100%
+      ),
+      var(--glass-bg-strong);
+    backdrop-filter: blur(44px) saturate(240%) brightness(1.08) contrast(1.08);
+    -webkit-backdrop-filter: blur(44px) saturate(240%) brightness(1.08) contrast(1.08);
     box-shadow:
-      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.44),
-      inset 1px 0 0 0 rgba(255, 255, 255, 0.18),
-      inset 0 -1px 0 0 color-mix(in srgb, var(--accent-secondary) 40%, transparent),
-      inset 0 0 56px -14px color-mix(in srgb, var(--accent) 28%, transparent),
-      0 24px 68px -20px rgba(0, 3, 14, 0.8),
-      0 0 56px -18px color-mix(in srgb, var(--accent) 55%, transparent),
-      0 0 72px -28px color-mix(in srgb, var(--accent-secondary) 55%, transparent);
+      inset 0 2px 0 0 rgba(255, 255, 255, 0.68),
+      inset 0 20px 42px -20px rgba(255, 255, 255, 0.34),
+      inset 1.5px 0 0 0 rgba(255, 255, 255, 0.30),
+      inset -1.25px 0 0 0 rgba(192, 132, 252, 0.32),
+      inset 0 -1.5px 0 0 color-mix(in srgb, var(--accent-secondary) 62%, transparent),
+      inset 0 0 76px -12px color-mix(in srgb, var(--accent) 42%, transparent),
+      0 28px 80px -18px rgba(0, 3, 14, 0.88),
+      0 0 68px -16px color-mix(in srgb, var(--accent) 68%, transparent),
+      0 0 88px -24px color-mix(in srgb, var(--accent-secondary) 68%, transparent);
   }
 
   .kit-premium-card::before {
@@ -411,14 +438,14 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
+    padding: 1.5px;
     pointer-events: none;
     background: linear-gradient(
       140deg,
-      rgba(255, 255, 255, 0.62) 0%,
-      color-mix(in srgb, var(--accent) 70%, white) 32%,
-      rgba(255, 255, 255, 0.10) 54%,
-      color-mix(in srgb, var(--accent-secondary) 75%, white) 100%
+      rgba(255, 255, 255, 0.88) 0%,
+      color-mix(in srgb, var(--accent) 88%, white) 30%,
+      rgba(255, 255, 255, 0.16) 52%,
+      color-mix(in srgb, var(--accent-secondary) 90%, white) 100%
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -431,20 +458,26 @@
   .glass-subcard {
     position: relative;
     border-radius: 1.25rem;
-    background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.085) 0%,
-      rgba(180, 210, 255, 0.03) 34%,
-      rgba(5, 10, 24, 0.34) 68%,
-      rgba(139, 92, 246, 0.05) 100%
-    );
-    backdrop-filter: blur(18px) saturate(165%);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    background:
+      radial-gradient(125% 75% at 12% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 52%),
+      radial-gradient(90% 70% at 92% 100%, rgba(139, 92, 246, 0.14) 0%, transparent 58%),
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(180, 215, 255, 0.06) 34%,
+        rgba(6, 12, 28, 0.24) 68%,
+        rgba(139, 92, 246, 0.10) 100%
+      );
+    backdrop-filter: blur(28px) saturate(215%) brightness(1.10) contrast(1.04);
+    -webkit-backdrop-filter: blur(28px) saturate(215%) brightness(1.10) contrast(1.04);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-      inset 0 -1px 0 0 rgba(120, 160, 255, 0.10),
-      inset 0 0 28px -12px rgba(255, 255, 255, 0.06),
-      0 12px 32px -18px rgba(0, 2, 10, 0.65);
+      inset 0 1.25px 0 0 rgba(255, 255, 255, 0.42),
+      inset 0 12px 24px -16px rgba(255, 255, 255, 0.20),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.16),
+      inset -1px 0 0 0 rgba(124, 185, 255, 0.14),
+      inset 0 -1px 0 0 rgba(139, 92, 246, 0.24),
+      inset 0 0 40px -12px rgba(200, 225, 255, 0.16),
+      0 14px 38px -16px rgba(0, 2, 12, 0.76);
     transition:
       box-shadow var(--dur-fast) var(--ease-out),
       background var(--dur-fast) var(--ease-out);
@@ -455,14 +488,14 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
+    padding: 1.15px;
     pointer-events: none;
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.26) 0%,
-      rgba(195, 222, 255, 0.11) 36%,
-      rgba(255, 255, 255, 0.03) 62%,
-      rgba(139, 92, 246, 0.18) 100%
+      rgba(255, 255, 255, 0.50) 0%,
+      rgba(195, 224, 255, 0.22) 34%,
+      rgba(255, 255, 255, 0.06) 60%,
+      rgba(139, 92, 246, 0.34) 100%
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -479,29 +512,35 @@
   }
 
   .glass-subcard-hover:hover {
-    background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      color-mix(in srgb, var(--accent) 9%, transparent) 38%,
-      rgba(7, 13, 30, 0.38) 72%,
-      color-mix(in srgb, var(--accent-secondary) 10%, transparent) 100%
-    );
+    background:
+      radial-gradient(125% 75% at 14% 0%, rgba(255, 255, 255, 0.26) 0%, transparent 52%),
+      radial-gradient(90% 70% at 92% 100%, color-mix(in srgb, var(--accent-secondary) 22%, transparent) 0%, transparent 58%),
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        color-mix(in srgb, var(--accent) 16%, transparent) 38%,
+        rgba(7, 13, 30, 0.28) 70%,
+        color-mix(in srgb, var(--accent-secondary) 18%, transparent) 100%
+      );
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
-      inset 0 -1px 0 0 color-mix(in srgb, var(--accent) 28%, transparent),
-      inset 0 0 32px -12px color-mix(in srgb, var(--accent) 22%, transparent),
-      0 16px 38px -16px rgba(0, 3, 14, 0.78),
-      0 0 24px -12px color-mix(in srgb, var(--accent) 42%, transparent);
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.58),
+      inset 0 14px 28px -16px rgba(255, 255, 255, 0.28),
+      inset 1.25px 0 0 0 rgba(255, 255, 255, 0.24),
+      inset -1px 0 0 0 rgba(124, 185, 255, 0.24),
+      inset 0 -1.25px 0 0 color-mix(in srgb, var(--accent) 46%, transparent),
+      inset 0 0 48px -12px color-mix(in srgb, var(--accent) 34%, transparent),
+      0 20px 46px -14px rgba(0, 3, 14, 0.85),
+      0 0 34px -10px color-mix(in srgb, var(--accent) 56%, transparent);
     transform: translateY(-2px);
   }
 
   .glass-subcard-hover:hover::before {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(124, 185, 255, 0.28) 38%,
-      rgba(255, 255, 255, 0.06) 62%,
-      rgba(139, 92, 246, 0.34) 100%
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(124, 185, 255, 0.44) 36%,
+      rgba(255, 255, 255, 0.12) 60%,
+      rgba(139, 92, 246, 0.52) 100%
     );
   }
 
@@ -509,18 +548,23 @@
   .glass-pill {
     position: relative;
     border-radius: 9999px;
-    background: linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      rgba(175, 210, 255, 0.04) 55%,
-      rgba(8, 15, 34, 0.42) 100%
-    );
-    backdrop-filter: blur(20px) saturate(185%);
-    -webkit-backdrop-filter: blur(20px) saturate(185%);
+    background:
+      radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.26) 0%, transparent 56%),
+      linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(175, 215, 255, 0.08) 52%,
+        rgba(8, 15, 34, 0.28) 100%
+      );
+    backdrop-filter: blur(30px) saturate(230%) brightness(1.14);
+    -webkit-backdrop-filter: blur(30px) saturate(230%) brightness(1.14);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
-      inset 0 -1px 0 0 rgba(120, 160, 255, 0.12),
-      0 8px 24px -10px rgba(0, 3, 12, 0.55);
+      inset 0 1.25px 0 0 rgba(255, 255, 255, 0.54),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 0 rgba(139, 92, 246, 0.26),
+      inset 0 0 20px -8px rgba(215, 232, 255, 0.22),
+      0 10px 28px -10px rgba(0, 3, 14, 0.68),
+      0 0 18px -10px color-mix(in srgb, var(--accent) 32%, transparent);
   }
 
   .glass-pill::before {
@@ -528,13 +572,13 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
+    padding: 1.15px;
     pointer-events: none;
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.32) 0%,
-      rgba(180, 215, 255, 0.14) 45%,
-      rgba(139, 92, 246, 0.22) 100%
+      rgba(255, 255, 255, 0.60) 0%,
+      rgba(180, 215, 255, 0.28) 42%,
+      rgba(139, 92, 246, 0.40) 100%
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -547,20 +591,27 @@
   .glass-nav {
     position: relative;
     background:
+      radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(195, 224, 255, 0.06) 34%, transparent 62%),
+      radial-gradient(85% 90% at 88% 100%, rgba(139, 92, 246, 0.20) 0%, transparent 62%),
       linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.14) 0%,
-        rgba(175, 210, 255, 0.04) 42%,
-        rgba(6, 11, 24, 0.52) 100%
-      );
-    backdrop-filter: blur(32px) saturate(210%) brightness(1.08);
-    -webkit-backdrop-filter: blur(32px) saturate(210%) brightness(1.08);
+        rgba(255, 255, 255, 0.10) 0%,
+        rgba(175, 215, 255, 0.04) 42%,
+        rgba(5, 10, 24, 0.56) 100%
+      ),
+      var(--glass-bg-strong);
+    backdrop-filter: blur(44px) saturate(245%) brightness(1.08) contrast(1.08);
+    -webkit-backdrop-filter: blur(44px) saturate(245%) brightness(1.08) contrast(1.08);
     box-shadow:
-      inset 0 1.25px 0 0 rgba(255, 255, 255, 0.34),
-      inset 0 -1px 0 0 rgba(124, 185, 255, 0.16),
-      inset 0 0 28px -10px rgba(255, 255, 255, 0.08),
-      0 20px 54px -18px rgba(0, 2, 12, 0.85),
-      0 0 32px -16px color-mix(in srgb, var(--accent) 42%, transparent);
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.62),
+      inset 0 12px 26px -14px rgba(255, 255, 255, 0.32),
+      inset 1.25px 0 0 0 rgba(255, 255, 255, 0.26),
+      inset -1.25px 0 0 0 rgba(124, 185, 255, 0.26),
+      inset 0 -1.5px 0 0 rgba(139, 92, 246, 0.38),
+      inset 0 0 38px -10px rgba(210, 232, 255, 0.24),
+      0 24px 66px -16px rgba(0, 2, 14, 0.90),
+      0 0 44px -14px color-mix(in srgb, var(--accent) 58%, transparent),
+      0 0 32px -16px color-mix(in srgb, var(--accent-secondary) 46%, transparent);
   }
 
   .glass-nav::before {
@@ -568,14 +619,14 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
+    padding: 1.25px;
     pointer-events: none;
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.44) 0%,
-      rgba(124, 185, 255, 0.22) 32%,
-      rgba(255, 255, 255, 0.06) 58%,
-      rgba(139, 92, 246, 0.30) 100%
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(124, 185, 255, 0.42) 30%,
+      rgba(255, 255, 255, 0.12) 55%,
+      rgba(139, 92, 246, 0.56) 100%
     );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
@@ -588,37 +639,45 @@
   .glass-orb {
     position: relative;
     border-radius: 9999px;
-    background: linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(175, 210, 255, 0.05) 55%,
-      rgba(6, 12, 28, 0.42) 100%
-    );
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    background:
+      radial-gradient(90% 80% at 28% 18%, rgba(255, 255, 255, 0.38) 0%, transparent 55%),
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(175, 215, 255, 0.09) 52%,
+        rgba(6, 12, 28, 0.30) 100%
+      );
+    backdrop-filter: blur(24px) saturate(230%) brightness(1.14);
+    -webkit-backdrop-filter: blur(24px) saturate(230%) brightness(1.14);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
-      inset 0 -1px 0 0 rgba(120, 160, 255, 0.14),
-      0 6px 16px -8px rgba(0, 2, 10, 0.7);
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.62),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1.25px 0 0 rgba(139, 92, 246, 0.32),
+      inset 0 0 16px -4px rgba(205, 228, 255, 0.24),
+      0 8px 22px -8px rgba(0, 2, 12, 0.80),
+      0 0 16px -8px color-mix(in srgb, var(--accent) 34%, transparent);
   }
 
   .btn-gradient {
     position: relative;
     border-radius: var(--radius-button);
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--accent) 82%, rgba(255, 255, 255, 0.22)) 0%,
-      color-mix(in srgb, var(--accent) 70%, var(--accent-secondary) 30%) 50%,
-      color-mix(in srgb, var(--accent-secondary) 84%, rgba(255, 255, 255, 0.16)) 100%
-    );
+    background:
+      radial-gradient(110% 80% at 20% 0%, rgba(255, 255, 255, 0.32) 0%, transparent 54%),
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--accent) 82%, rgba(255, 255, 255, 0.28)) 0%,
+        color-mix(in srgb, var(--accent) 68%, var(--accent-secondary) 32%) 50%,
+        color-mix(in srgb, var(--accent-secondary) 84%, rgba(255, 255, 255, 0.22)) 100%
+      );
     color: #ffffff;
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(230%) brightness(1.1);
+    -webkit-backdrop-filter: blur(26px) saturate(230%) brightness(1.1);
     box-shadow:
-      inset 0 1.25px 0 0 rgba(255, 255, 255, 0.52),
-      inset 0 -2px 8px rgba(10, 16, 40, 0.26),
-      0 10px 30px -8px color-mix(in srgb, var(--accent) 72%, transparent),
-      0 4px 18px -6px color-mix(in srgb, var(--accent-secondary) 52%, transparent);
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.72),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 -2px 10px rgba(10, 16, 40, 0.28),
+      0 12px 36px -8px color-mix(in srgb, var(--accent) 84%, transparent),
+      0 4px 22px -6px color-mix(in srgb, var(--accent-secondary) 64%, transparent);
     transition:
       filter var(--dur-fast) var(--ease-out),
       box-shadow var(--dur-fast) var(--ease-out),
@@ -627,13 +686,14 @@
 
   .btn-gradient:hover,
   .btn-gradient:focus-visible {
-    filter: brightness(1.1);
+    filter: brightness(1.12);
     transform: translateY(-1px);
     box-shadow:
-      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.70),
-      inset 0 -2px 10px rgba(10, 16, 40, 0.22),
-      0 14px 38px -6px color-mix(in srgb, var(--accent) 86%, transparent),
-      0 6px 26px -6px color-mix(in srgb, var(--accent-secondary) 68%, transparent);
+      inset 0 1.75px 0 0 rgba(255, 255, 255, 0.88),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.36),
+      inset 0 -2px 12px rgba(10, 16, 40, 0.22),
+      0 16px 44px -6px color-mix(in srgb, var(--accent) 95%, transparent),
+      0 6px 30px -6px color-mix(in srgb, var(--accent-secondary) 78%, transparent);
     outline: none;
   }
 

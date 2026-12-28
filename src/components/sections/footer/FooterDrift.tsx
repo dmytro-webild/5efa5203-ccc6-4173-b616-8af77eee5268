@@ -24,7 +24,7 @@ export default function FooterDrift({
   return (
     <footer aria-label="Footer" className={`relative pb-[var(--gutter)] ${className ?? ""}`}>
       <div className="kit-card relative mx-auto grid w-[var(--container)] grid-cols-2 gap-8 overflow-hidden p-[1.5rem] lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:p-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.62)_30%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-80" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_30%,var(--accent)_52%,var(--accent-secondary)_76%,transparent)] opacity-95" />
         <div className="col-span-2 grid content-start gap-[1.125rem] lg:col-span-1">
           <a href="#home" className="flex items-center gap-2.5 text-[length:var(--text-body)]">
             {logoSrc ? (

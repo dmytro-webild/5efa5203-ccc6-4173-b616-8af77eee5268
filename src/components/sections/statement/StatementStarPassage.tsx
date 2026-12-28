@@ -16,7 +16,7 @@ const StatementStarPassage = ({ label = "In transit", title = "Between one shape
   <section data-drift="stars" aria-label={ariaLabel ?? title} className={cn("relative flex min-h-[72svh] items-end py-[var(--section-space)]", className)}>
     <SectionCandleBackdrop variant="spotlight" />
     <div className="kit-card relative z-10 mx-auto flex w-[var(--container)] flex-col gap-6 overflow-hidden p-[1.5rem] lg:flex-row lg:items-end lg:justify-between lg:p-12">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-12 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.65)_30%,color-mix(in_srgb,var(--accent)_80%,white)_55%,var(--accent-secondary)_75%,transparent)] opacity-85" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.92)_30%,color-mix(in_srgb,var(--accent)_88%,white)_55%,var(--accent-secondary)_75%,transparent)] opacity-95" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_22%,transparent)] blur-[88px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 size-64 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] blur-[80px]" />
       {label && (

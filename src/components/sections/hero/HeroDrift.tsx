@@ -63,19 +63,19 @@ export default function HeroDrift({
           <div className="kit-card flex flex-col gap-5 overflow-hidden rounded-[1.75rem] p-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between xl:px-6 xl:py-4">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.55)_35%,color-mix(in_srgb,var(--accent)_70%,white)_55%,transparent)] opacity-75"
+              className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.9)_32%,color-mix(in_srgb,var(--accent)_82%,white)_55%,var(--accent-secondary)_78%,transparent)] opacity-95"
             />
             {tags.length > 0 && (
               <BlurReveal
                 delay={introDelay + 0.3}
-                className="flex flex-wrap items-center gap-2 font-mono text-[length:var(--text-label)] text-foreground/85"
+                className="flex flex-wrap items-center gap-2 font-mono text-[length:var(--text-label)] text-foreground/90"
               >
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-md"
+                    className="glass-pill inline-flex items-center gap-2 px-3 py-1.5"
                   >
-                    <span aria-hidden="true" className="size-1 rounded-full bg-accent shadow-[0_0_6px_var(--accent)]" />
+                    <span aria-hidden="true" className="size-1 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
                     <span className="whitespace-nowrap uppercase">{tag}</span>
                   </span>
                 ))}
