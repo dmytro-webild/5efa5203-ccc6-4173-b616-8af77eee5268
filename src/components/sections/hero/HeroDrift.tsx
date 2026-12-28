@@ -1,6 +1,6 @@
 import BlurReveal from "@/components/kit/BlurReveal";
 import StarButton from "@/components/kit/StarButton";
-import { SectionCandleBackdrop } from "@/components/kit/CandlestickLightShow";
+import KairosHeroEnvironment from "@/components/kit/KairosHeroEnvironment";
 
 type HeroDriftProps = {
   eyebrow?: string;
@@ -12,22 +12,6 @@ type HeroDriftProps = {
   introDelay?: number;
   className?: string;
 };
-
-function TradingChartBackdrop() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      <div className="absolute right-[-10%] top-[10%] h-[34rem] w-[34rem] rounded-full bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] blur-[120px]" />
-      <div className="absolute bottom-[6%] right-[12%] h-[26rem] w-[26rem] rounded-full bg-[color-mix(in_srgb,var(--accent-secondary)_18%,transparent)] blur-[120px]" />
-
-      <SectionCandleBackdrop variant="hero" />
-
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--background)_42%,transparent)_0%,transparent_35%,color-mix(in_srgb,var(--background)_70%,transparent)_100%)]" />
-    </div>
-  );
-}
 
 export default function HeroDrift({
   eyebrow = "Institutional Trading Education Ecosystem",
@@ -42,10 +26,10 @@ export default function HeroDrift({
   return (
     <section
       aria-label="Introduction"
-      data-drift="hero"
+      data-drift="none"
       className={`relative min-h-svh overflow-x-clip ${className ?? ""}`}
     >
-      <TradingChartBackdrop />
+      <KairosHeroEnvironment />
       <div className="relative z-10 mx-auto flex min-h-svh w-[var(--container)] flex-col pb-8 pt-24 lg:pb-10 lg:pt-[14svh]">
         <div className="flex flex-col gap-5 pt-4 lg:gap-6 lg:pt-6">
           {eyebrow && (
