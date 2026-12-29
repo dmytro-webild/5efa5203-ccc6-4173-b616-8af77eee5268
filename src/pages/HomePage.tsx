@@ -152,10 +152,10 @@ export default function HomePage() {
           items={[
             {
               title: "Standard",
-              price: "$80",
+              price: "$150",
               period: "/month",
               billingCycle: "monthly",
-              billingNote: "Total charge: $80 billed monthly",
+              billingNote: "Total charge: $150 billed monthly",
               monthlyEquivalent: "Flexible month-to-month access",
               description: "Structured foundation for building market literacy and disciplined execution habits.",
               features: [
@@ -169,7 +169,7 @@ export default function HomePage() {
                 "Beginner Learning Roadmap",
               ],
               button: {
-                text: "Start Standard — $80/mo",
+                text: "Start Standard — $150/mo",
                 href: WHOP_CHECKOUT_URL,
               },
             },
@@ -229,11 +229,11 @@ export default function HomePage() {
           items={[
             {
               title: "What is the difference between Standard and Elite?",
-              description: "Standard ($80/month) establishes core fundamentals including the beginner trading curriculum, market structure fundamentals, liquidity concepts, price action education, risk management fundamentals, weekly educational announcements, the beginner learning roadmap, and community Discord access. Elite ($400/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, advanced liquidity concepts, trading setup breakdown education, advanced educational resources, structured skill development, and private Discord support.",
+              description: "Standard ($150/month) establishes core fundamentals including the beginner trading curriculum, market structure fundamentals, liquidity concepts, price action education, risk management fundamentals, weekly educational announcements, the beginner learning roadmap, and community Discord access. Elite ($400/quarter) includes everything in Standard plus Advanced ICT Methodology, the Fractal Trading Model, advanced liquidity concepts, trading setup breakdown education, advanced educational resources, structured skill development, and private Discord support.",
             },
             {
               title: "How do monthly and quarterly billing charges work?",
-              description: "Standard is billed monthly at a total charge of $80 per month. Elite is billed quarterly at a total charge of $400 every three months (approximately $133/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
+              description: "Standard is billed monthly at a total charge of $150 per month. Elite is billed quarterly at a total charge of $400 every three months (approximately $133/month equivalent). All billing renewals are clearly displayed at checkout inside Whop.",
             },
             {
               title: "Can I cancel my membership anytime?",

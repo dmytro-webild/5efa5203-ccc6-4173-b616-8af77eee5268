@@ -128,7 +128,7 @@ const ComparisonTable = ({
               </th>
               <th scope="col" className="w-[24%] p-5 text-center align-bottom">
                 <p className="text-[length:var(--text-h3)] font-light">Standard</p>
-                <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$80/month</p>
+                <p className="mt-1 font-mono text-[length:var(--text-label)] text-muted-foreground tabular-nums">$150/month</p>
               </th>
               <th scope="col" className="relative w-[24%] border-l border-white/15 bg-[radial-gradient(120%_70%_at_50%_0%,rgba(255,255,255,0.2),transparent_60%),linear-gradient(180deg,color-mix(in_srgb,var(--accent)_28%,transparent),color-mix(in_srgb,var(--accent-secondary)_18%,transparent))] p-5 text-center align-bottom">
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--accent),rgba(255,255,255,0.92),var(--accent-secondary))]" />

@@ -25,7 +25,7 @@ type EducationalLibraryProps = {
 const TIER_SUMMARIES = [
   {
     tier: "Standard",
-    price: "$80/month",
+    price: "$150/month",
     summary:
       "Covers the Beginner Trading Curriculum, Market Structure Fundamentals, Liquidity Concepts, Price Action Education, Risk Management Fundamentals, the Beginner Learning Roadmap, weekly educational announcements, and community Discord access.",
     accent: "text-accent",
