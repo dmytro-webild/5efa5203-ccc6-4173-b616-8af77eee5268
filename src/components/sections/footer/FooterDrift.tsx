@@ -52,13 +52,21 @@ export default function FooterDrift({
           <div key={col.title}>
             <h3 className="mb-[1.125rem] font-mono text-[length:var(--text-label)] font-normal uppercase leading-[1.35] tracking-[0.06em] text-accent">{col.title}</h3>
             <ul className="grid gap-2.5 text-[length:var(--text-small)] text-muted-foreground">
-              {col.links.map((link) => (
-                <li key={link.text}>
-                  <a href={link.href} className="transition-colors duration-300 hover:text-foreground">
-                    {link.text}
-                  </a>
-                </li>
-              ))}
+              {col.links.map((link) => {
+                const isExternal = /^https?:\/\//.test(link.href);
+                return (
+                  <li key={link.text}>
+                    <a
+                      href={link.href}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      className="transition-colors duration-300 hover:text-foreground"
+                    >
+                      {link.text}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
