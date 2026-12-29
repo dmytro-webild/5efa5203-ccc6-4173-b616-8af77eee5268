@@ -54,6 +54,7 @@ export default function Layout() {
             {
               title: "Support",
               links: [
+                { text: "Join Discord", href: "https://discord.gg/rvduA74mp" },
                 { text: "FAQ", href: "#faq" },
                 { text: "Email Access", href: "#contact" },
                 { text: "Terms & Risk", href: "#trust" },

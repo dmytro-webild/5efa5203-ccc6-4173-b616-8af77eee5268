@@ -17,6 +17,7 @@ import { CandlestickLightShow } from "@/components/kit/CandlestickLightShow";
 import LoaderParticleCount from "@/components/loaders/LoaderParticleCount";
 
 const WHOP_CHECKOUT_URL = "https://whop.com/checkout/kairos";
+const DISCORD_INVITE_URL = "https://discord.gg/rvduA74mp";
 
 export default function HomePage() {
   return (
@@ -199,9 +200,9 @@ export default function HomePage() {
           ]}
           discord={{
             label: "Private Discord",
-            description: "Unlock your tier-specific KAIROS Discord channels directly through your Whop membership portal — no manual API keys required.",
+            description: "Join the KAIROS Discord server directly to connect with the community — tier-specific channels unlock automatically with your active Whop membership.",
             buttonText: "Join KAIROS Community",
-            href: WHOP_CHECKOUT_URL,
+            href: DISCORD_INVITE_URL,
           }}
         />
       </div>
@@ -219,7 +220,7 @@ export default function HomePage() {
       </div>
 
       <div id="community" data-webild-section="CommunitySection" data-webild-section-id="CommunitySection-1" data-section="community">
-        <CommunitySection joinHref={WHOP_CHECKOUT_URL} />
+        <CommunitySection joinHref={DISCORD_INVITE_URL} />
       </div>
 
       <div id="faq" data-webild-section="FaqPaperAccordion" data-webild-section-id="FaqPaperAccordion-1" data-section="faq">
